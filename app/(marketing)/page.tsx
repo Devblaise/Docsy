@@ -1,3 +1,4 @@
+import { Faq } from "@/components/marketing/faq"
 import { Features } from "@/components/marketing/features"
 import { Hero } from "@/components/marketing/hero/hero"
 import { HowItWorks } from "@/components/marketing/how-it-works"
@@ -18,6 +19,7 @@ export default function LandingPage() {
       <Stats />
       <Testimonials />
       <Pricing />
+      <Faq />
     </>
   )
 }
