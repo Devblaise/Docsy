@@ -10,7 +10,7 @@ const perks = ["Free for 5 documents", "No card required"]
 
 function Hero() {
   return (
-    <section aria-labelledby="hero-title" className="pt-14 pb-16 md:pt-20">
+    <section aria-labelledby="hero-title" className="pt-14 pb-13 md:pt-20">
       <Container className="grid items-center gap-14 lg:grid-cols-2 lg:gap-12">
         <div className="flex flex-col items-start">
           <Badge
