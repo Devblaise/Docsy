@@ -21,6 +21,7 @@ import {
   ItemSeparator,
   ItemTitle,
 } from "@/components/ui/item"
+import { siteConfig } from "@/config/site"
 
 const guarantees: {
   icon: LucideIcon
@@ -67,7 +68,7 @@ function Privacy() {
               description="Trustworthy answers start with trustworthy handling. Docsy is built so sensitive files never leave your control."
             />
             <Link
-              href="/security"
+              href={siteConfig.links.security}
               className="group/link flex items-center gap-2 rounded-sm font-medium text-brand outline-none hover:underline hover:underline-offset-4 focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               Read the security overview

@@ -6,6 +6,7 @@ function SectionHeading({
   eyebrow,
   title,
   description,
+  align = "start",
   className,
 }: {
   /** Id for the title, so the section can reference it via aria-labelledby. */
@@ -13,10 +14,17 @@ function SectionHeading({
   eyebrow: string
   title: React.ReactNode
   description?: React.ReactNode
+  align?: "start" | "center"
   className?: string
 }) {
   return (
-    <div className={cn("flex max-w-3xl flex-col gap-3", className)}>
+    <div
+      className={cn(
+        "flex max-w-3xl flex-col gap-3",
+        align === "center" && "mx-auto items-center text-center",
+        className
+      )}
+    >
       <p className="font-mono text-xs font-semibold tracking-[0.2em] text-brand uppercase">
         {eyebrow}
       </p>
