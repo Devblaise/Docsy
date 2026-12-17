@@ -21,7 +21,7 @@ app/
   layout.tsx            root: fonts, ThemeProvider, metadata (from siteConfig)
   globals.css           theme tokens, --brand colour, typing keyframes
   (marketing)/          route group, not in the URL
-    layout.tsx          SiteHeader + <main>
+    layout.tsx          SiteHeader + <main> + SiteFooter
     page.tsx            landing page "/": lists sections in order
 components/
   ui/                   shadcn components (CLI-managed, don't move)
@@ -38,9 +38,9 @@ components/
     section-heading.tsx amber eyebrow + h2 (+ optional description, align start|center)
     feature-card.tsx    Card with marker (number or icon) + title + description
     trusted-by.tsx, how-it-works.tsx, features.tsx, privacy.tsx, stats.tsx,
-    testimonials.tsx, faq.tsx, footer-cta.tsx
+    testimonials.tsx, faq.tsx, footer-cta.tsx, site-footer.tsx
 config/
-  site.ts               siteConfig (name, description, links) + marketingNav
+  site.ts               siteConfig (name, description, links), marketingNav, footerNav
   pricing.ts            plans, prices per billing period, features
 hooks/, lib/            shadcn-managed (use-mobile, highlighter, utils)
 ui-design/              reference mockups (landing/ and dashboard/, light + dark)

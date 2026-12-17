@@ -16,7 +16,7 @@ Built from `ui-design/landing/{light,dark}/N-*.png`, top to bottom:
 | 8 | pricing | `marketing/pricing/*` + `config/pricing.ts` (`#pricing`) | Done |
 | 9 | faqs | `marketing/faq.tsx` (`#faq`, with FAQPage JSON-LD) | Done |
 | 10 | footer CTA | `marketing/footer-cta.tsx` | Done |
-| 11 | footer | n/a | **To do** |
+| 11 | footer | `marketing/site-footer.tsx` + `footerNav` in `config/site.ts` (rendered by the marketing layout) | Done |
 | 12 | sign-in modal | n/a | To do |
 | 13 | sign-up modal | n/a | To do |
 | 14 | ⌘K command palette | n/a | To do (shadcn `Command` in a `Dialog`) |
@@ -55,6 +55,5 @@ c9a1cbe refactor: reorganize project structure
 
 ## Next up
 
-1. Footer (`11-footer.png`).
-2. Sign-in / sign-up modals and the ⌘K command palette, then wire up the "Sign in", "Try Docsy free", "Search docs" and "Try the ⌘K search" buttons.
-3. Dashboard (`ui-design/dashboard/`): home, chat, library, search, settings, billing, usage, admin pages. Probably an `app/(dashboard)/` route group using the shadcn `Sidebar`.
+1. Sign-in / sign-up modals and the ⌘K command palette, then wire up the "Sign in", "Try Docsy free", "Search docs" and "Try the ⌘K search" buttons.
+2. Dashboard (`ui-design/dashboard/`): home, chat, library, search, settings, billing, usage, admin pages. Probably an `app/(dashboard)/` route group using the shadcn `Sidebar`.
