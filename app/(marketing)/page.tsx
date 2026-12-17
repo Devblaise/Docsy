@@ -1,5 +1,6 @@
 import { Faq } from "@/components/marketing/faq"
 import { Features } from "@/components/marketing/features"
+import { FooterCta } from "@/components/marketing/footer-cta"
 import { Hero } from "@/components/marketing/hero/hero"
 import { HowItWorks } from "@/components/marketing/how-it-works"
 import { Pricing } from "@/components/marketing/pricing/pricing"
@@ -20,6 +21,7 @@ export default function LandingPage() {
       <Testimonials />
       <Pricing />
       <Faq />
+      <FooterCta />
     </>
   )
 }
