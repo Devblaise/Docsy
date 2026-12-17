@@ -15,7 +15,7 @@ Built from `ui-design/landing/{light,dark}/N-*.png`, top to bottom:
 | 7 | testimonials | `marketing/testimonials.tsx` | Done |
 | 8 | pricing | `marketing/pricing/*` + `config/pricing.ts` (`#pricing`) | Done |
 | 9 | faqs | `marketing/faq.tsx` (`#faq`, with FAQPage JSON-LD) | Done |
-| 10 | footer CTA | `marketing/footer-cta.tsx` | Built, **not committed yet** |
+| 10 | footer CTA | `marketing/footer-cta.tsx` | Done |
 | 11 | footer | n/a | **To do** |
 | 12 | sign-in modal | n/a | To do |
 | 13 | sign-up modal | n/a | To do |
@@ -26,6 +26,8 @@ All four header nav links (Product, How it works, Security, Pricing) now scroll 
 ## Commits on `main` (all pushed)
 
 ```
+1f34a57 docs: add project context notes
+c2aca6e feat: add footer cta section
 955a1fb feat: add faq section
 31ef8ec feat: add pricing section
 b64335b style: format marketing components with prettier
@@ -53,7 +55,6 @@ c9a1cbe refactor: reorganize project structure
 
 ## Next up
 
-1. Commit and push the footer CTA (when the owner asks).
-2. Footer (`11-footer.png`).
-3. Sign-in / sign-up modals and the ⌘K command palette, then wire up the "Sign in", "Try Docsy free", "Search docs" and "Try the ⌘K search" buttons.
-4. Dashboard (`ui-design/dashboard/`): home, chat, library, search, settings, billing, usage, admin pages. Probably an `app/(dashboard)/` route group using the shadcn `Sidebar`.
+1. Footer (`11-footer.png`).
+2. Sign-in / sign-up modals and the ⌘K command palette, then wire up the "Sign in", "Try Docsy free", "Search docs" and "Try the ⌘K search" buttons.
+3. Dashboard (`ui-design/dashboard/`): home, chat, library, search, settings, billing, usage, admin pages. Probably an `app/(dashboard)/` route group using the shadcn `Sidebar`.
