@@ -1,9 +1,9 @@
 import Link from "next/link"
 
-import { DocsyLogo } from "@/components/landing/docsy-logo"
-import { MobileNav } from "@/components/landing/mobile-nav"
-import { navLinks } from "@/components/landing/nav-links"
-import { ThemeToggle } from "@/components/landing/theme-toggle"
+import { DocsyLogo } from "@/components/shared/logo"
+import { MobileNav } from "@/components/marketing/mobile-nav"
+import { marketingNav } from "@/config/site"
+import { ThemeToggle } from "@/components/shared/theme-toggle"
 import { Button } from "@/components/ui/button"
 import { Kbd } from "@/components/ui/kbd"
 
@@ -14,7 +14,7 @@ function SiteHeader() {
         <DocsyLogo />
 
         <nav className="hidden items-center gap-1 lg:flex">
-          {navLinks.map((link) => (
+          {marketingNav.map((link) => (
             <Link
               key={link.href}
               href={link.href}

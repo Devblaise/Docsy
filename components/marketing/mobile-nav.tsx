@@ -3,8 +3,8 @@
 import Link from "next/link"
 import { MenuIcon, SearchIcon } from "lucide-react"
 
-import { DocsyLogo } from "@/components/landing/docsy-logo"
-import { navLinks } from "@/components/landing/nav-links"
+import { DocsyLogo } from "@/components/shared/logo"
+import { marketingNav } from "@/config/site"
 import { Button } from "@/components/ui/button"
 import {
   Sheet,
@@ -45,7 +45,7 @@ function MobileNav() {
           </Button>
         </div>
         <nav className="flex flex-col px-2 sm:px-4">
-          {navLinks.map((link) => (
+          {marketingNav.map((link) => (
             <SheetClose
               key={link.href}
               nativeButton={false}
