@@ -17,7 +17,10 @@ function Hero() {
             variant="outline"
             className="h-7 gap-2 px-3 text-sm font-normal text-muted-foreground"
           >
-            <span className="size-1.5 rounded-full bg-brand" aria-hidden="true" />
+            <span
+              className="size-1.5 rounded-full bg-brand"
+              aria-hidden="true"
+            />
             Grounded answers — a citation for every claim
           </Badge>
 
@@ -26,15 +29,15 @@ function Hero() {
             className="mt-6 text-5xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-6xl"
           >
             Chat with your documents.{" "}
-            <span className="box-decoration-clone bg-linear-to-r from-brand/15 to-brand/15 bg-size-[100%_0.3em] bg-bottom bg-no-repeat">
+            <span className="bg-linear-to-r from-brand/15 to-brand/15 box-decoration-clone bg-size-[100%_0.3em] bg-bottom bg-no-repeat">
               Verify every word.
             </span>
           </h1>
 
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
-            Docsy reads your PDFs, contracts, and reports, then answers in
-            plain language — with a link to the exact passage behind every
-            claim. No more Ctrl-F. No skimming. No hallucinations.
+            Docsy reads your PDFs, contracts, and reports, then answers in plain
+            language — with a link to the exact passage behind every claim. No
+            more Ctrl-F. No skimming. No hallucinations.
           </p>
 
           <div className="mt-8 flex flex-wrap gap-3">

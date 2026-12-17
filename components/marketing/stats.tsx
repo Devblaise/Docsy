@@ -9,7 +9,10 @@ const stats = [
 
 function Stats() {
   return (
-    <section aria-label="Docsy in numbers" className="border-y bg-muted/40 py-16">
+    <section
+      aria-label="Docsy in numbers"
+      className="border-y bg-muted/40 py-16"
+    >
       <Container>
         <dl className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4">
           {stats.map((stat) => (

@@ -114,8 +114,8 @@ function SourcePane() {
 
       <blockquote className="rounded-r-md border-l-2 border-brand bg-brand/15 px-3.5 py-3 text-xs leading-6">
         &ldquo;…may be terminated by either party upon{" "}
-        <strong>sixty (60) days&apos; prior written notice</strong> delivered
-        to the address of record…&rdquo;
+        <strong>sixty (60) days&apos; prior written notice</strong> delivered to
+        the address of record…&rdquo;
       </blockquote>
 
       <TextLines widths={["w-5/6", "w-2/3", "w-3/4", "w-2/5"]} />
