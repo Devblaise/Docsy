@@ -3,6 +3,7 @@ import { Hero } from "@/components/marketing/hero/hero"
 import { HowItWorks } from "@/components/marketing/how-it-works"
 import { Privacy } from "@/components/marketing/privacy"
 import { Stats } from "@/components/marketing/stats"
+import { Testimonials } from "@/components/marketing/testimonials"
 import { TrustedBy } from "@/components/marketing/trusted-by"
 
 export default function LandingPage() {
@@ -14,6 +15,7 @@ export default function LandingPage() {
       <Features />
       <Privacy />
       <Stats />
+      <Testimonials />
     </>
   )
 }
