@@ -1,4 +1,4 @@
-import { SiteHeader } from "@/components/marketing/site-header"
+import { SiteHeader } from "@/components/marketing/header/site-header"
 
 export default function MarketingLayout({
   children,

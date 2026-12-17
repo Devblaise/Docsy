@@ -1,4 +1,11 @@
+import { Hero } from "@/components/marketing/hero/hero"
+import { TrustedBy } from "@/components/marketing/trusted-by"
+
 export default function LandingPage() {
-  // Landing sections (hero, how it works, security, pricing…) go here
-  return null
+  return (
+    <>
+      <Hero />
+      <TrustedBy />
+    </>
+  )
 }

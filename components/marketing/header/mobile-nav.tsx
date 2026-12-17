@@ -52,7 +52,7 @@ function MobileNav() {
               render={
                 <Link
                   href={link.href}
-                  className="rounded-md px-2 py-2.5 text-base text-muted-foreground transition-colors hover:bg-muted hover:text-amber-500 dark:hover:text-amber-400"
+                  className="rounded-md px-2 py-2.5 text-base text-muted-foreground transition-colors hover:bg-muted hover:text-brand"
                 />
               }
             >

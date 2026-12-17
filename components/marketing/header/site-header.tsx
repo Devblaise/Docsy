@@ -1,16 +1,17 @@
 import Link from "next/link"
 
+import { MobileNav } from "@/components/marketing/header/mobile-nav"
+import { Container } from "@/components/shared/container"
 import { DocsyLogo } from "@/components/shared/logo"
-import { MobileNav } from "@/components/marketing/mobile-nav"
-import { marketingNav } from "@/config/site"
 import { ThemeToggle } from "@/components/shared/theme-toggle"
 import { Button } from "@/components/ui/button"
 import { Kbd } from "@/components/ui/kbd"
+import { marketingNav } from "@/config/site"
 
 function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur supports-backdrop-filter:bg-background/70">
-      <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-8 px-4 sm:px-6">
+      <Container className="flex h-16 items-center gap-8">
         <DocsyLogo />
 
         <nav className="hidden items-center gap-1 lg:flex">
@@ -18,7 +19,7 @@ function SiteHeader() {
             <Link
               key={link.href}
               href={link.href}
-              className="rounded-md px-2.5 py-1.5 text-sm text-muted-foreground transition-colors outline-none hover:text-amber-500 dark:hover:text-amber-400 focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="rounded-md px-2.5 py-1.5 text-sm text-muted-foreground transition-colors outline-none hover:text-brand focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               {link.label}
             </Link>
@@ -49,7 +50,7 @@ function SiteHeader() {
             <MobileNav />
           </div>
         </div>
-      </div>
+      </Container>
     </header>
   )
 }
