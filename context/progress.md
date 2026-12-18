@@ -48,6 +48,10 @@ c9a1cbe refactor: reorganize project structure
 - Theme toggle shows a pointer cursor.
 - The mobile menu is a full-screen `Sheet` with a full-width "Search docs" button at the top, then the nav links, then "Sign in" and "Try Docsy free" side by side at the bottom.
 
+## Mobile tweaks requested
+
+- Features and testimonials cards swipe sideways on mobile instead of stacking.
+
 ## Spacing tweaks requested
 
 - How it works: `py-20` → `py-16` (−20%).

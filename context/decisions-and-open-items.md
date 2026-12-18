@@ -13,6 +13,7 @@
 - **Footer CTA panel is inverted** (`bg-foreground text-background`): dark in light mode, light in dark mode, matching the mockups. Its buttons needed manual colour classes, which goes against the shadcn skill's no-override rule but was the only way to match the design.
 
 - **Footer lives in the marketing layout**, not `page.tsx`, so future marketing pages get it too. Its section links use `/#product` etc. so they work from any page. The copyright year comes from `new Date()` at build time.
+- **Swipeable card rows on mobile.** Features (below `sm`) and testimonials (below `md`) scroll sideways with CSS scroll-snap through `marketing/snap-scroll-list.tsx`, then become grids. Chosen over the shadcn `Carousel` because it needs no JavaScript and keeps the sections server components. The row bleeds to the screen edge and the next card peeks in to show there is more. The list is focusable so keyboard users can scroll it.
 
 ## Placeholders to replace before launch
 

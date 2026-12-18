@@ -37,6 +37,7 @@ components/
     pricing/            pricing.tsx, pricing-plans.tsx (client), pricing-card.tsx
     section-heading.tsx amber eyebrow + h2 (+ optional description, align start|center)
     feature-card.tsx    Card with marker (number or icon) + title + description
+    snap-scroll-list.tsx  cards that swipe sideways on mobile, grid from a breakpoint up
     trusted-by.tsx, how-it-works.tsx, features.tsx, privacy.tsx, stats.tsx,
     testimonials.tsx, faq.tsx, footer-cta.tsx, site-footer.tsx
 config/
