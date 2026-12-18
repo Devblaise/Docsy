@@ -1,4 +1,5 @@
 import { SectionHeading } from "@/components/marketing/section-heading"
+import { SnapScrollList } from "@/components/marketing/snap-scroll-list"
 import { Container } from "@/components/shared/container"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Card, CardContent } from "@/components/ui/card"
@@ -47,32 +48,35 @@ function Testimonials() {
           title="The people who can't afford a wrong answer."
         />
 
-        <ul className="grid gap-5 md:grid-cols-3">
-          {testimonials.map((t) => (
-            <li key={t.name} className="flex">
-              <Card className="w-full [--card-spacing:--spacing(6)]">
-                <CardContent className="h-full">
-                  <figure className="flex h-full flex-col justify-between gap-6">
-                    <blockquote className="text-base leading-relaxed">
-                      &ldquo;{t.quote}&rdquo;
-                    </blockquote>
-                    <figcaption className="flex items-center gap-3">
-                      <Avatar size="lg">
-                        <AvatarFallback>{initials(t.name)}</AvatarFallback>
-                      </Avatar>
-                      <div className="flex flex-col">
-                        <span className="font-medium">{t.name}</span>
-                        <span className="text-muted-foreground">
-                          {t.role} · {t.company}
-                        </span>
-                      </div>
-                    </figcaption>
-                  </figure>
-                </CardContent>
-              </Card>
-            </li>
-          ))}
-        </ul>
+        <SnapScrollList
+          label="Testimonials"
+          breakpoint="md"
+          items={testimonials}
+          getKey={(t) => t.name}
+          className="md:grid-cols-3 md:gap-5"
+          renderItem={(t) => (
+            <Card className="w-full [--card-spacing:--spacing(6)]">
+              <CardContent className="h-full">
+                <figure className="flex h-full flex-col justify-between gap-6">
+                  <blockquote className="text-base leading-relaxed">
+                    &ldquo;{t.quote}&rdquo;
+                  </blockquote>
+                  <figcaption className="flex items-center gap-3">
+                    <Avatar size="lg">
+                      <AvatarFallback>{initials(t.name)}</AvatarFallback>
+                    </Avatar>
+                    <div className="flex flex-col">
+                      <span className="font-medium">{t.name}</span>
+                      <span className="text-muted-foreground">
+                        {t.role} · {t.company}
+                      </span>
+                    </div>
+                  </figcaption>
+                </figure>
+              </CardContent>
+            </Card>
+          )}
+        />
       </Container>
     </section>
   )

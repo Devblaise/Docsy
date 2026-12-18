@@ -10,6 +10,7 @@ import {
 
 import { FeatureCard } from "@/components/marketing/feature-card"
 import { SectionHeading } from "@/components/marketing/section-heading"
+import { SnapScrollList } from "@/components/marketing/snap-scroll-list"
 import { Container } from "@/components/shared/container"
 
 const features: {
@@ -69,22 +70,24 @@ function Features() {
           title="Built for people who have to be right — and prove it."
         />
 
-        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {features.map(({ icon: Icon, title, description }) => (
-            <li key={title} className="flex">
-              <FeatureCard
-                className="bg-background"
-                marker={
-                  <span className="flex size-10 items-center justify-center rounded-lg border bg-muted text-brand">
-                    <Icon className="size-[18px]" />
-                  </span>
-                }
-                title={title}
-                description={description}
-              />
-            </li>
-          ))}
-        </ul>
+        <SnapScrollList
+          label="Features"
+          items={features}
+          getKey={(feature) => feature.title}
+          className="sm:grid-cols-2 sm:gap-5 lg:grid-cols-3"
+          renderItem={({ icon: Icon, title, description }) => (
+            <FeatureCard
+              className="bg-background"
+              marker={
+                <span className="flex size-10 items-center justify-center rounded-lg border bg-muted text-brand">
+                  <Icon className="size-[18px]" />
+                </span>
+              }
+              title={title}
+              description={description}
+            />
+          )}
+        />
       </Container>
     </section>
   )
