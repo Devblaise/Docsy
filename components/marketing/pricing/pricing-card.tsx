@@ -1,7 +1,7 @@
 import { CheckIcon } from "lucide-react"
 
+import { AuthButton } from "@/components/auth/auth-button"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import {
   Card,
   CardContent,
@@ -57,13 +57,14 @@ function PricingCard({
           ) : null}
         </div>
 
-        <Button
+        <AuthButton
+          view="sign-up"
           variant={plan.featured ? "default" : "outline"}
           size="lg"
           className="h-11 w-full text-base"
         >
           {plan.cta}
-        </Button>
+        </AuthButton>
 
         <ul className="flex flex-col gap-3.5 text-[15px]">
           {plan.features.map((feature) => (

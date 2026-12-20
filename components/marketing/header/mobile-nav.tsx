@@ -3,8 +3,11 @@
 import Link from "next/link"
 import { MenuIcon, SearchIcon } from "lucide-react"
 
+import { AuthButton } from "@/components/auth/auth-button"
 import { DocsyLogo } from "@/components/shared/logo"
 import { marketingNav } from "@/config/site"
+import { useSession } from "@/lib/auth/client"
+import { DEFAULT_SIGNED_IN_PATH } from "@/lib/auth/redirects"
 import { Button } from "@/components/ui/button"
 import {
   Sheet,
@@ -17,6 +20,8 @@ import {
 } from "@/components/ui/sheet"
 
 function MobileNav() {
+  const { data: session } = useSession()
+
   return (
     <Sheet>
       <SheetTrigger
@@ -61,12 +66,44 @@ function MobileNav() {
           ))}
         </nav>
         <SheetFooter className="grid grid-cols-2 gap-3 border-t px-4 pt-4 pb-6 sm:px-6">
-          <Button variant="outline" size="lg" className="h-10">
-            Sign in
-          </Button>
-          <Button size="lg" className="h-10">
-            Try Docsy free
-          </Button>
+          {session ? (
+            <SheetClose
+              nativeButton={false}
+              render={
+                <Button
+                  size="lg"
+                  className="col-span-2 h-10"
+                  nativeButton={false}
+                  render={<Link href={DEFAULT_SIGNED_IN_PATH} />}
+                />
+              }
+            >
+              Go to dashboard
+            </SheetClose>
+          ) : (
+            <>
+              {/* SheetClose closes the menu; the AuthButton then opens the dialog. */}
+              <SheetClose
+                render={
+                  <AuthButton
+                    view="sign-in"
+                    variant="outline"
+                    size="lg"
+                    className="h-10"
+                  />
+                }
+              >
+                Sign in
+              </SheetClose>
+              <SheetClose
+                render={
+                  <AuthButton view="sign-up" size="lg" className="h-10" />
+                }
+              >
+                Try Docsy free
+              </SheetClose>
+            </>
+          )}
         </SheetFooter>
       </SheetContent>
     </Sheet>

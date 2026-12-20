@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { ArrowRightIcon, CheckIcon, PlayIcon } from "lucide-react"
 
+import { AuthButton } from "@/components/auth/auth-button"
 import { HeroPreview } from "@/components/marketing/hero/hero-preview"
 import { Container } from "@/components/shared/container"
 import { Badge } from "@/components/ui/badge"
@@ -41,10 +42,14 @@ function Hero() {
           </p>
 
           <div className="mt-8 flex flex-wrap gap-3">
-            <Button size="lg" className="h-12 gap-2 px-6 text-base">
+            <AuthButton
+              view="sign-up"
+              size="lg"
+              className="h-12 gap-2 px-6 text-base"
+            >
               Try Docsy free
               <ArrowRightIcon />
-            </Button>
+            </AuthButton>
             <Button
               variant="outline"
               size="lg"

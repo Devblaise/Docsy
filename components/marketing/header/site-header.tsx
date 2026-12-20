@@ -1,5 +1,6 @@
 import Link from "next/link"
 
+import { HeaderAuthActions } from "@/components/marketing/header/header-auth-actions"
 import { MobileNav } from "@/components/marketing/header/mobile-nav"
 import { Container } from "@/components/shared/container"
 import { DocsyLogo } from "@/components/shared/logo"
@@ -36,16 +37,7 @@ function SiteHeader() {
             <Kbd className="border bg-muted/60">⌘K</Kbd>
           </Button>
           <ThemeToggle />
-          <Button
-            variant="ghost"
-            size="lg"
-            className="hidden h-9 px-3 sm:inline-flex"
-          >
-            Sign in
-          </Button>
-          <Button size="lg" className="hidden h-9 px-4 sm:inline-flex">
-            Try Docsy free
-          </Button>
+          <HeaderAuthActions />
           <div className="lg:hidden">
             <MobileNav />
           </div>

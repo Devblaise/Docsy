@@ -1,5 +1,6 @@
 import { ArrowRightIcon } from "lucide-react"
 
+import { AuthButton } from "@/components/auth/auth-button"
 import { Container } from "@/components/shared/container"
 import { Button } from "@/components/ui/button"
 
@@ -33,13 +34,14 @@ function FooterCta() {
             </p>
 
             <div className="mt-2 flex flex-wrap justify-center gap-3">
-              <Button
+              <AuthButton
+                view="sign-up"
                 size="lg"
                 className="h-12 gap-2 bg-brand px-6 text-base text-black hover:bg-brand/90"
               >
                 Try Docsy free
                 <ArrowRightIcon />
-              </Button>
+              </AuthButton>
               <Button
                 variant="outline"
                 size="lg"
