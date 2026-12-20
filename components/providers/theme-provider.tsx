@@ -47,7 +47,9 @@ function ThemeHotkey() {
         return
       }
 
-      if (event.key.toLowerCase() !== "d") {
+      // Browser autofill and password managers fire keydown events without
+      // a `key`, despite the DOM types saying it's always a string.
+      if (typeof event.key !== "string" || event.key.toLowerCase() !== "d") {
         return
       }
 
