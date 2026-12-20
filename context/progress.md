@@ -17,8 +17,8 @@ Built from `ui-design/landing/{light,dark}/N-*.png`, top to bottom:
 | 9 | faqs | `marketing/faq.tsx` (`#faq`, with FAQPage JSON-LD) | Done |
 | 10 | footer CTA | `marketing/footer-cta.tsx` | Done |
 | 11 | footer | `marketing/site-footer.tsx` + `footerNav` in `config/site.ts` (rendered by the marketing layout) | Done |
-| 12 | sign-in modal | n/a | To do |
-| 13 | sign-up modal | n/a | To do |
+| 12 | sign-in modal | `components/auth/` (auth dialog, sign-in view) | Done |
+| 13 | sign-up modal | `components/auth/` (auth dialog, sign-up view) | Done |
 | 14 | ⌘K command palette | n/a | To do (shadcn `Command` in a `Dialog`) |
 
 All four header nav links (Product, How it works, Security, Pricing) now scroll to their sections.
@@ -48,6 +48,17 @@ c9a1cbe refactor: reorganize project structure
 - Theme toggle shows a pointer cursor.
 - The mobile menu is a full-screen `Sheet` with a full-width "Search docs" button at the top, then the nav links, then "Sign in" and "Try Docsy free" side by side at the bottom.
 
+## Authentication (Better Auth + Prisma on Neon)
+
+- Google and GitHub sign-in only (email/password, verification, reset and Resend removed on 2026-12-21).
+- One dialog (`components/auth/auth-dialog.tsx`) with sign-in and sign-up views, each showing "Continue with Google / GitHub". Every "Sign in", "Try Docsy free" and pricing button opens it through `AuthButton`.
+- A placeholder protected `/dashboard`.
+- First migration written offline: `prisma/migrations/20261220000000_init_auth`. **Not applied yet**: needs the real Neon URLs in `.env`, then `npm run db:deploy`.
+- Checked: type-check, lint, `/dashboard` redirect, both OAuth starts reach Google/GitHub (Google with `prompt=select_account`), email endpoints rejected, dialog renders with only the provider buttons. Neon connected and migrated; GitHub and Google sign-ins have worked locally.
+- **Account menu** (`components/auth/account-menu.tsx`, from `dashboard-header-account-menu.png`): avatar button opening name/email, "Manage account" (dashboard only) and "Sign out". `components/shared/user-avatar.tsx` shows the provider photo or initials on the amber gradient.
+- **Dashboard header** (`components/dashboard/dashboard-header.tsx`): page title, "Search or ask…" (⌘K placeholder), theme toggle, account menu. Used by the placeholder `/dashboard`.
+- **Landing header when signed in** (`header-auth-actions.tsx`, client `useSession` so the page stays static): "Dashboard" button + account menu without "Manage account"; the mobile menu shows "Go to dashboard". Signed-in rendering not yet checked against a real session.
+
 ## Mobile tweaks requested
 
 - Features and testimonials cards swipe sideways on mobile instead of stacking.
@@ -59,5 +70,6 @@ c9a1cbe refactor: reorganize project structure
 
 ## Next up
 
-1. Sign-in / sign-up modals and the ⌘K command palette, then wire up the "Sign in", "Try Docsy free", "Search docs" and "Try the ⌘K search" buttons.
-2. Dashboard (`ui-design/dashboard/`): home, chat, library, search, settings, billing, usage, admin pages. Probably an `app/(dashboard)/` route group using the shadcn `Sidebar`.
+1. Connect Neon, apply the migration and test the auth flows end to end.
+2. ⌘K command palette, then wire up "Search docs" and "Try the ⌘K search".
+3. Dashboard (`ui-design/dashboard/`): home, chat, library, search, settings, billing, usage, admin pages. Probably an `app/(dashboard)/` route group using the shadcn `Sidebar`.
