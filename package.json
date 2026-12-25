@@ -13,7 +13,8 @@
     "postinstall": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "staff": "node scripts/staff.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

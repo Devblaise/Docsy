@@ -18,10 +18,16 @@ function DocsyMark({ className }: { className?: string }) {
   )
 }
 
-function DocsyLogo({ className }: { className?: string }) {
+function DocsyLogo({
+  className,
+  href = "/",
+}: {
+  className?: string
+  href?: string
+}) {
   return (
     <Link
-      href="/"
+      href={href}
       className={cn(
         "flex items-center gap-2.5 rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
         className

@@ -23,5 +23,10 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // Protected areas. Add new app sections here.
-  matcher: ["/dashboard/:path*"],
+  matcher: [
+    "/dashboard/:path*",
+    "/onboarding/:path*",
+    "/invite/:path*",
+    "/admin/:path*",
+  ],
 }

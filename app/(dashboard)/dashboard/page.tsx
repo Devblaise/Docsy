@@ -1,37 +1,45 @@
 import type { Metadata } from "next"
 
 import { DashboardHeader } from "@/components/dashboard/dashboard-header"
+import { Greeting } from "@/components/dashboard/home/greeting"
+import { QuickActions } from "@/components/dashboard/home/quick-actions"
+import { RecentChats } from "@/components/dashboard/home/recent-chats"
+import { RecentDocuments } from "@/components/dashboard/home/recent-documents"
+import { StatCards } from "@/components/dashboard/home/stat-cards"
+import { requireOrganization } from "@/lib/auth/organization"
 import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import { requireSession } from "@/lib/auth/session"
+  getRecentChats,
+  getRecentDocuments,
+  getWorkspaceSummary,
+} from "@/lib/dashboard/placeholder-data"
 
 export const metadata: Metadata = {
-  title: "Dashboard",
+  title: "Home",
   robots: { index: false, follow: false },
 }
 
-// Placeholder body until the dashboard home (ui-design/dashboard/) is built.
-export default async function DashboardPage() {
-  const { user } = await requireSession("/dashboard")
+export default async function DashboardHomePage() {
+  const { user } = await requireOrganization("/dashboard")
 
   return (
-    <div className="min-h-svh bg-muted/40">
+    <>
       <DashboardHeader title="Home" user={user} />
-      <main className="px-4 py-10 sm:px-6">
-        <Card className="max-w-xl [--card-spacing:--spacing(6)]">
-          <CardHeader>
-            <CardTitle className="text-lg">Welcome, {user.name}</CardTitle>
-            <CardDescription>
-              You&apos;re signed in as {user.email}. The workspace is coming
-              soon.
-            </CardDescription>
-          </CardHeader>
-        </Card>
-      </main>
-    </div>
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-10 sm:px-6 lg:py-12">
+        <div className="flex flex-col gap-2">
+          <Greeting name={user.name} />
+          <p className="text-muted-foreground">
+            Ask a question, or pick up where you left off.
+          </p>
+        </div>
+
+        <QuickActions />
+        <StatCards summary={getWorkspaceSummary()} />
+
+        <div className="grid gap-8 lg:grid-cols-2">
+          <RecentChats chats={getRecentChats()} />
+          <RecentDocuments documents={getRecentDocuments()} />
+        </div>
+      </div>
+    </>
   )
 }

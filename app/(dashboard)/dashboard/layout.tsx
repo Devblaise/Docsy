@@ -1,0 +1,41 @@
+import { cookies } from "next/headers"
+
+import { AppSidebar } from "@/components/dashboard/sidebar/app-sidebar"
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
+import {
+  getUserOrganizations,
+  requireOrganization,
+} from "@/lib/auth/organization"
+import { getWorkspaceSummary } from "@/lib/dashboard/placeholder-data"
+
+export default async function DashboardLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode
+}>) {
+  // Signed-out visitors go to sign in, users without an organization to
+  // /onboarding. Layouts don't re-render on client navigation, so pages still
+  // call requireOrganization() themselves; this one protects the sidebar.
+  const [{ user, organization }, cookieStore] = await Promise.all([
+    requireOrganization("/dashboard"),
+    cookies(),
+  ])
+  const organizations = await getUserOrganizations(user.id)
+  // Written by SidebarProvider when the sidebar is toggled (⌘B).
+  const sidebarOpen = cookieStore.get("sidebar_state")?.value !== "false"
+
+  return (
+    <SidebarProvider
+      defaultOpen={sidebarOpen}
+      style={{ "--sidebar-width": "16.5rem" } as React.CSSProperties}
+    >
+      <AppSidebar
+        user={user}
+        organization={organization}
+        organizations={organizations}
+        summary={getWorkspaceSummary()}
+      />
+      <SidebarInset>{children}</SidebarInset>
+    </SidebarProvider>
+  )
+}

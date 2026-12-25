@@ -13,6 +13,9 @@ export type AuthNotice = keyof typeof AUTH_NOTICES
 /** Where people land after signing in, unless they were sent from elsewhere. */
 export const DEFAULT_SIGNED_IN_PATH = "/dashboard"
 
+/** Where signed-in users without an organization name their workspace. */
+export const ONBOARDING_PATH = "/onboarding"
+
 /** Account settings, linked from the dashboard's account menu. */
 export const MANAGE_ACCOUNT_PATH = "/dashboard/settings"
 

@@ -1,12 +1,15 @@
 import "server-only"
 
 import { betterAuth } from "better-auth"
+import { APIError } from "better-auth/api"
 import { prismaAdapter } from "better-auth/adapters/prisma"
 import { nextCookies } from "better-auth/next-js"
+import { organization } from "better-auth/plugins/organization"
 import { after } from "next/server"
 
 import { siteConfig } from "@/config/site"
 import { db } from "@/lib/db"
+import { INVITATION_DAYS } from "@/lib/organization-roles"
 
 /** Reads a provider's OAuth credentials; it's enabled only when both are set. */
 function provider(id: "GOOGLE" | "GITHUB") {
@@ -23,6 +26,52 @@ function provider(id: "GOOGLE" | "GITHUB") {
 
 const google = provider("GOOGLE")
 const github = provider("GITHUB")
+
+export type SocialProviderId = "google" | "github"
+
+/** Providers with credentials set, i.e. the ones people can sign in or link with. */
+export const enabledSocialProviders: SocialProviderId[] = [
+  ...(google ? (["google"] as const) : []),
+  ...(github ? (["github"] as const) : []),
+]
+
+/**
+ * Before an account is deleted: removes the organizations only this user
+ * belongs to (members and invitations cascade). Refuses if they're the last
+ * owner of an organization others still use, so it isn't left ownerless.
+ */
+async function deleteOrganizationsOwnedBy(userId: string) {
+  const ownerships = await db.member.findMany({
+    where: { userId, role: "owner" },
+    select: {
+      organization: {
+        select: {
+          id: true,
+          name: true,
+          members: {
+            where: { userId: { not: userId } },
+            select: { role: true },
+          },
+        },
+      },
+    },
+  })
+
+  const soleMember: string[] = []
+  for (const { organization } of ownerships) {
+    if (organization.members.length === 0) {
+      soleMember.push(organization.id)
+    } else if (!organization.members.some((m) => m.role === "owner")) {
+      throw new APIError("BAD_REQUEST", {
+        message: `Make someone else an owner of ${organization.name} before deleting your account.`,
+      })
+    }
+  }
+
+  if (soleMember.length > 0) {
+    await db.organization.deleteMany({ where: { id: { in: soleMember } } })
+  }
+}
 
 // Sign-in is Google and GitHub only: no passwords to store, reset or leak,
 // and both providers verify email addresses.
@@ -47,6 +96,18 @@ export const auth = betterAuth({
     // Provider access/refresh tokens are stored in the account table:
     // encrypt them (AES-256-GCM) so a database leak doesn't expose them.
     encryptOAuthTokens: true,
+  },
+
+  user: {
+    deleteUser: {
+      // Users can delete their own account from Settings → Danger zone. With
+      // no passwords, Better Auth asks for a "fresh" session instead: signed
+      // in within the last day (session.freshAge).
+      enabled: true,
+      beforeDelete: async (user) => {
+        await deleteOrganizationsOwnedBy(user.id)
+      },
+    },
   },
 
   session: {
@@ -77,8 +138,42 @@ export const auth = betterAuth({
     backgroundTasks: { handler: (promise) => after(promise) },
   },
 
-  // Lets server actions and server components set auth cookies. Keep last.
-  plugins: [nextCookies()],
+  databaseHooks: {
+    session: {
+      create: {
+        // New sessions start in the user's first organization, so returning
+        // users land straight in their workspace. Users without one are sent
+        // to /onboarding by the dashboard layout.
+        before: async (session) => {
+          const membership = await db.member.findFirst({
+            where: { userId: session.userId },
+            orderBy: { createdAt: "asc" },
+            select: { organizationId: true },
+          })
+          return {
+            data: {
+              ...session,
+              activeOrganizationId: membership?.organizationId ?? null,
+            },
+          }
+        },
+      },
+    },
+  },
+
+  plugins: [
+    // Workspaces: every user belongs to at least one organization, created
+    // at /onboarding. The creator becomes its "owner".
+    organization({
+      invitationExpiresIn: INVITATION_DAYS * 24 * 60 * 60,
+      // Inviting the same address again replaces the old link.
+      cancelPendingInvitationsOnReInvite: true,
+      // The link alone isn't enough: accepting needs the invited, verified email.
+      requireEmailVerificationOnInvitation: true,
+    }),
+    // Lets server actions and server components set auth cookies. Keep last.
+    nextCookies(),
+  ],
 })
 
 export type Session = typeof auth.$Infer.Session

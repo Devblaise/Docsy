@@ -1,10 +1,9 @@
 "use client"
 
-import { LogOutIcon, SettingsIcon } from "lucide-react"
+import { LogOutIcon, SettingsIcon, ShieldIcon } from "lucide-react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { useState } from "react"
 
+import { useSignOut } from "@/components/auth/use-sign-out"
 import { UserAvatar, type AvatarUser } from "@/components/shared/user-avatar"
 import {
   DropdownMenu,
@@ -15,7 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Spinner } from "@/components/ui/spinner"
-import { signOut } from "@/lib/auth/client"
+import { staffPaths } from "@/config/staff"
 import { MANAGE_ACCOUNT_PATH } from "@/lib/auth/redirects"
 
 const itemClassName = "gap-2.5 px-2.5 py-2"
@@ -25,31 +24,22 @@ const itemClassName = "gap-2.5 px-2.5 py-2"
  *
  * - `showManageAccount` adds the "Manage account" link; the dashboard shows
  *   it, the marketing site doesn't.
+ * - `showStaffConsole` adds the "Staff console" link, for Docsy staff only.
  * - `signOutRedirect` is where to go after signing out. Leave it out to stay
  *   on the current page (the marketing site), which re-renders signed out.
  */
 function AccountMenu({
   user,
   showManageAccount = false,
+  showStaffConsole = false,
   signOutRedirect,
 }: {
   user: AvatarUser
   showManageAccount?: boolean
+  showStaffConsole?: boolean
   signOutRedirect?: string
 }) {
-  const router = useRouter()
-  const [signingOut, setSigningOut] = useState(false)
-
-  async function handleSignOut() {
-    setSigningOut(true)
-    const { error } = await signOut()
-    if (error) {
-      setSigningOut(false)
-      return
-    }
-    if (signOutRedirect) router.replace(signOutRedirect)
-    router.refresh()
-  }
+  const { signingOut, signOut: handleSignOut } = useSignOut(signOutRedirect)
 
   return (
     <DropdownMenu>
@@ -78,6 +68,15 @@ function AccountMenu({
             >
               <SettingsIcon />
               Manage account
+            </DropdownMenuItem>
+          ) : null}
+          {showStaffConsole ? (
+            <DropdownMenuItem
+              className={itemClassName}
+              render={<Link href={staffPaths.overview} />}
+            >
+              <ShieldIcon />
+              Staff console
             </DropdownMenuItem>
           ) : null}
           <DropdownMenuItem
