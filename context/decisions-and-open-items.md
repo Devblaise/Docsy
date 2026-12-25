@@ -3,6 +3,7 @@
 ## Decisions made
 
 - **Brand colour token.** One `--brand` CSS variable (amber-500 light, amber-400 dark) exposed as the Tailwind colour `brand`. Use it for every amber accent instead of raw `amber-*` classes. Exception: the logo mark's middle bar uses `bg-amber-400` in both themes, as in the mockups.
+- **Tab icon** is `DocsyMark` redrawn in `app/icon.svg` (follows the browser's light or dark mode), with `app/favicon.ico` and `app/apple-icon.png` as fixed versions. If the mark changes, update all three.
 - **Shared Container** (`max-w-6xl px-4 sm:px-6`) so the header and every section align.
 - **Shared SectionHeading** (eyebrow + h2) and **FeatureCard** so sections stay visually consistent.
 - **Theme toggle icons swap with CSS** (`dark:hidden` / `hidden dark:block`), not JS, which avoids a hydration mismatch.
@@ -67,6 +68,8 @@
 - **Unfinished uploads** are hidden, and removed after a day when someone in the organization next uploads.
 
 - **Profile photos stay in the private bucket** behind a sign-in check, so no public bucket is needed. SVG is refused because it can contain scripts.
+- **Questions are counted in their own table** (`question_usage`), per organization and calendar month in UTC, so deleting chats doesn't give any back. Retrying an unanswered question is free. Upgrading keeps the month's count.
+- **Going down to Free deletes nothing:** documents over the limit stay usable, but no more can be added until there's room.
 - **Plans belong to the organization**, not the person. Owners and admins manage billing.
 - **Stripe is the source of truth.** Every webhook re-reads the subscription instead of trusting the event, so late or repeated events do no harm. Cards and invoices are never stored.
 - **A subscription's plan is read from its Stripe product**, so changing prices doesn't affect existing subscribers. Price ids are found by lookup key, not env vars.
@@ -92,12 +95,11 @@
 - **Hero / pricing / footer CTA buttons still open sign-up for signed-in users.** Could send them to `/dashboard` instead.
 - **Dashboard link that 404s for now:** Usage.
 - **Storage setup for production:** local is done (bucket `document-store`). Set `STORAGE_*` per Vercel environment too. `neon env pull` writes `AWS_*` names, which the app ignores: rename them (see `.env.example`).
-- **Upload limits:** 50 MB per file, about 1,500 pages of text, and 17 extensions (`lib/documents/file-types.ts`), while the marketing copy says "40+ formats". The Free plan's 5-document limit and a per-user upload rate limit aren't enforced yet.
+- **Upload limits:** 50 MB per file, about 1,500 pages of text, and 17 extensions (`lib/documents/file-types.ts`), while the marketing copy says "40+ formats". There's no per-user upload rate limit yet.
 - **Invitations** are shared as links. To email them, add a provider and `sendInvitationEmail` in `lib/auth/index.ts`.
 - **Members can't leave an organization themselves** yet; an owner or admin removes them.
 - **Staff console still to build:** suspending users, plans and usage per user, security settings (maintenance mode, sign-ups) and logs. Add an audit log with the first action that changes an account.
 - **Stripe before launch:** live keys, `npm run stripe:setup -- --live`, and a webhook endpoint with the events in `config/stripe.ts`. Decide what refunds, disputes and fraud warnings should do to a plan (not handled), what happens when all card retries fail (Stripe's billing settings), and whether to collect tax (Stripe Tax is off).
-- **Plan limits are only displayed**, not enforced (5, 50 or unlimited questions). The count is for the whole organization, this calendar month (UTC).
 - **"Manage account" (header menu)** now resolves: `/dashboard/settings` exists.
 - **Visual check:** sections were checked with the type checker, lint and the server's HTML, never by screenshot. The owner has been checking the look in the browser.
 

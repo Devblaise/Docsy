@@ -76,7 +76,7 @@ lib/
   auth/                 index.ts (server config), client.ts, session.ts (getSession / requireSession),
                         redirects.ts (dialog URL params, safe `next`, ONBOARDING_PATH),
                         organization.ts (getActiveOrganization / requireOrganization, slugs), staff.ts (requireStaff), errors.ts (OAuth error codes)
-  billing/              plan.ts (getOrganizationPlan), sync.ts (Stripe → database), customer.ts, sessions.ts (Checkout, portal), details.ts (card, invoices)
+  billing/              plan.ts (getOrganizationPlan), usage.ts (plan limits), sync.ts (Stripe → database), customer.ts, sessions.ts (Checkout, portal), details.ts (card, invoices)
   stripe.ts             Stripe client
   organization-roles.ts role labels, who can assign what, invite path (client + server)
   organization-name.ts  org name normalize/validate (client + server)

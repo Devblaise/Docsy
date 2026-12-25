@@ -164,6 +164,15 @@ Paid plans are real: subscribe through Stripe Checkout, everything else in Strip
 - **Fixed: changes to the name or photo didn't show until a reload.** `getSession()` now reads cookies through `cookies()`, which includes those a server action has just set; `headers()` doesn't.
 - Checked in headless Chrome with a throwaway Postgres and S3 stand-in. Storing, reading and deleting were also checked against the real Neon bucket.
 
+## Plan limits (2026-12-26)
+
+- **Enforced on the server** (`lib/billing/usage.ts`), from `documentLimit` and `questionLimit` in `config/pricing.ts`: Free 5 documents and 5 questions a month, Pro 50 questions, Business unlimited.
+- **Questions** go through `saveQuestion()`, which counts and saves in one transaction. Use it for any new way of asking.
+- **Documents** are checked in `startUpload`, then again under a lock in `finishUpload` (`addToLibrary()`), because several upload at once.
+- `PlanLimitNotice` shows in the chats and the upload dialog once a limit is reached, with an upgrade link for owners and admins.
+- Migration `20261226000000_add_question_usage` (counts existing questions too): applied to the Neon database in `.env`. The home and chat pages read it, so apply it before deploying elsewhere.
+- Checked in headless Chrome with a throwaway Postgres and S3 stand-in: 12 simultaneous questions, 8 simultaneous uploads, every plan, clearing chats, retries, a new month.
+
 ## Mobile tweaks requested
 
 - Features and testimonials cards swipe sideways on mobile instead of stacking.
@@ -180,4 +189,3 @@ Paid plans are real: subscribe through Stripe Checkout, everything else in Strip
 3. The usage page, the last one linked from the sidebar.
 4. Test onboarding end to end.
 5. OCR for scanned PDFs and images.
-6. Enforce the plans' document and question limits.
