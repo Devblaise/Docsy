@@ -15,13 +15,12 @@ import {
 } from "@/components/ui/sidebar"
 import { dashboardPaths } from "@/config/dashboard"
 import type { ActiveOrganization } from "@/lib/auth/organization"
-import type { WorkspaceSummary } from "@/lib/dashboard/placeholder-data"
 
 function AppSidebar({
   user,
   organization,
   organizations,
-  summary,
+  planName,
   documentCount,
   chatCount,
   recentChats,
@@ -29,7 +28,7 @@ function AppSidebar({
   user: AvatarUser
   organization: ActiveOrganization
   organizations: { id: string; name: string }[]
-  summary: WorkspaceSummary
+  planName: string
   documentCount: number
   chatCount: number
   recentChats: { id: string; title: string }[]
@@ -61,7 +60,7 @@ function AppSidebar({
       </SidebarContent>
 
       <SidebarFooter className="border-t p-2">
-        <NavUser user={user} plan={summary.plan} />
+        <NavUser user={user} plan={planName} />
       </SidebarFooter>
     </Sidebar>
   )

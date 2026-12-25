@@ -7,8 +7,8 @@ import {
   getUserOrganizations,
   requireOrganization,
 } from "@/lib/auth/organization"
+import { getOrganizationPlan } from "@/lib/billing/plan"
 import { countChats, getChats } from "@/lib/chat/queries"
-import { getWorkspaceSummary } from "@/lib/dashboard/placeholder-data"
 import { countDocuments } from "@/lib/documents/queries"
 
 // Seconds. Uploads can finish on any dashboard page, and documents are indexed
@@ -28,12 +28,13 @@ export default async function DashboardLayout({
     cookies(),
   ])
   const owner = { userId: user.id, organizationId: organization.id }
-  const [organizations, documentCount, chatCount, recentChats] =
+  const [organizations, documentCount, chatCount, recentChats, { plan }] =
     await Promise.all([
       getUserOrganizations(user.id),
       countDocuments(organization.id),
       countChats(owner),
       getChats(owner, { take: 5 }),
+      getOrganizationPlan(organization.id),
     ])
   // Written by SidebarProvider when the sidebar is toggled (⌘B).
   const sidebarOpen = cookieStore.get("sidebar_state")?.value !== "false"
@@ -47,7 +48,7 @@ export default async function DashboardLayout({
         user={user}
         organization={organization}
         organizations={organizations}
-        summary={getWorkspaceSummary()}
+        planName={plan.name}
         documentCount={documentCount}
         chatCount={chatCount}
         recentChats={recentChats.map(({ id, title }) => ({ id, title }))}

@@ -9,7 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import type { Invoice } from "@/lib/dashboard/placeholder-data"
+import type { Invoice } from "@/lib/billing/details"
 import { formatCents, formatDate } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
@@ -17,6 +17,7 @@ const statusLabels: Record<Invoice["status"], string> = {
   paid: "Paid",
   open: "Due",
   void: "Void",
+  uncollectible: "Unpaid",
 }
 
 function InvoiceList({ invoices }: { invoices: Invoice[] }) {
@@ -66,15 +67,21 @@ function InvoiceList({ invoices }: { invoices: Invoice[] }) {
                   </Badge>
                 </TableCell>
                 <TableCell className="pr-6 text-right">
-                  {/* Links to the provider's PDF once billing is connected. */}
-                  <Button
-                    variant="link"
-                    className="h-auto px-0 text-foreground"
-                    disabled={!invoice.pdfUrl}
-                    aria-label={`Download invoice from ${formatDate(invoice.issuedAt)}`}
-                  >
-                    Download
-                  </Button>
+                  {invoice.pdfUrl ? (
+                    <Button
+                      variant="link"
+                      className="h-auto px-0 text-foreground"
+                      nativeButton={false}
+                      render={
+                        <a
+                          href={invoice.pdfUrl}
+                          aria-label={`Download invoice from ${formatDate(invoice.issuedAt)}`}
+                        />
+                      }
+                    >
+                      Download
+                    </Button>
+                  ) : null}
                 </TableCell>
               </TableRow>
             ))}

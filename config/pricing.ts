@@ -6,6 +6,8 @@ export type Plan = {
   description: string
   /** Price per month, in USD, for each billing period. */
   price: Record<BillingPeriod, number>
+  /** Questions per month for the whole organization; null is unlimited. */
+  questionLimit: number | null
   cta: string
   featured?: boolean
   features: { label: string; emphasis?: boolean }[]
@@ -20,6 +22,7 @@ export const plans: Plan[] = [
     name: "Free",
     description: "For trying it on a handful of files.",
     price: { monthly: 0, annual: 0 },
+    questionLimit: 5,
     cta: "Get started",
     features: [
       { label: "Up to 5 documents" },
@@ -33,6 +36,7 @@ export const plans: Plan[] = [
     name: "Pro",
     description: "For professionals living in documents.",
     price: { monthly: 19, annual: 15 },
+    questionLimit: 50,
     cta: "Try Docsy free",
     featured: true,
     features: [
@@ -49,6 +53,7 @@ export const plans: Plan[] = [
     name: "Business",
     description: "For power users who never want to hit a limit.",
     price: { monthly: 49, annual: 39 },
+    questionLimit: null,
     cta: "Get Business",
     features: [
       { label: "Everything in Pro, plus:" },

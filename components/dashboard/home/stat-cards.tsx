@@ -9,22 +9,22 @@ import {
 } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
 import { dashboardPaths } from "@/config/dashboard"
-import type { WorkspaceSummary } from "@/lib/dashboard/placeholder-data"
+import type { Plan } from "@/config/pricing"
 
 const cardClassName = "gap-4 [--card-spacing:--spacing(6)]"
 const labelId = "questions-this-month"
 
 /** Documents in the library, questions used this month, and the current plan. */
 function StatCards({
-  summary,
+  plan,
   documentCount,
   questionsThisMonth,
 }: {
-  summary: WorkspaceSummary
+  plan: Plan
   documentCount: number
   questionsThisMonth: number
 }) {
-  const { questionLimit, plan } = summary
+  const { questionLimit } = plan
 
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -48,14 +48,19 @@ function StatCards({
             <span className="text-2xl font-semibold tracking-tight">
               {questionsThisMonth}
             </span>
-            <span className="text-muted-foreground"> / {questionLimit}</span>
+            <span className="text-muted-foreground">
+              {" "}
+              / {questionLimit ?? "unlimited"}
+            </span>
           </p>
-          <Progress
-            value={Math.min(questionsThisMonth, questionLimit)}
-            max={questionLimit}
-            aria-labelledby={labelId}
-            className="**:data-[slot=progress-indicator]:bg-brand **:data-[slot=progress-track]:h-1.5"
-          />
+          {questionLimit === null ? null : (
+            <Progress
+              value={Math.min(questionsThisMonth, questionLimit)}
+              max={questionLimit}
+              aria-labelledby={labelId}
+              className="**:data-[slot=progress-indicator]:bg-brand **:data-[slot=progress-track]:h-1.5"
+            />
+          )}
         </CardContent>
       </Card>
 
@@ -64,7 +69,7 @@ function StatCards({
           <CardDescription>Current plan</CardDescription>
         </CardHeader>
         <CardContent className="flex items-center gap-3">
-          <p className="text-2xl font-semibold tracking-tight">{plan}</p>
+          <p className="text-2xl font-semibold tracking-tight">{plan.name}</p>
           <Badge
             className="rounded-md bg-brand/15 text-brand hover:bg-brand/25"
             render={

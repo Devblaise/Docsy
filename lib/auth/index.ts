@@ -8,6 +8,7 @@ import { organization } from "better-auth/plugins/organization"
 import { after } from "next/server"
 
 import { siteConfig } from "@/config/site"
+import { endOrganizationBilling } from "@/lib/billing/customer"
 import { db } from "@/lib/db"
 import { INVITATION_DAYS } from "@/lib/organization-roles"
 import { deleteOrganizationFiles } from "@/lib/storage"
@@ -73,6 +74,8 @@ async function deleteOrganizationsOwnedBy(userId: string) {
   if (soleMember.length > 0) {
     // If storage fails, this throws and the account stays, so no file is left
     // behind without a record of it.
+    // Subscriptions end first, for the same reason: nobody pays for nothing.
+    for (const id of soleMember) await endOrganizationBilling(id)
     for (const id of soleMember) await deleteOrganizationFiles(id)
     await db.organization.deleteMany({ where: { id: { in: soleMember } } })
   }
@@ -176,8 +179,9 @@ export const auth = betterAuth({
       // The link alone isn't enough: accepting needs the invited, verified email.
       requireEmailVerificationOnInvitation: true,
       organizationHooks: {
-        // Rows cascade in the database, files don't.
+        // Rows cascade in the database; files and the subscription don't.
         beforeDeleteOrganization: async ({ organization }) => {
+          await endOrganizationBilling(organization.id)
           await deleteOrganizationFiles(organization.id)
         },
       },

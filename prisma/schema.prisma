@@ -89,7 +89,7 @@ model RateLimit {
 }
 
 model Organization {
-  id          String       @id
+  id          String               @id
   name        String
   slug        String
   logo        String?
@@ -99,6 +99,7 @@ model Organization {
   invitations Invitation[]
   documents   Document[]
   chats       Chat[]
+  billing     OrganizationBilling?
 
   @@unique([slug])
   @@map("organization")
@@ -284,4 +285,26 @@ model ChatCitation {
   @@id([messageId, number])
   @@index([documentId])
   @@map("chat_citation")
+}
+
+/// An organization's Stripe customer and a copy of its subscription, kept up
+/// to date by lib/billing/sync.ts. No row, or no plan, means Free.
+model OrganizationBilling {
+  organizationId       String       @id
+  organization         Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  stripeCustomerId     String       @unique
+  stripeSubscriptionId String?      @unique
+  /// "pro" or "business" (config/pricing.ts).
+  planId               String?
+  /// "monthly" or "annual".
+  period               String?
+  /// Stripe's subscription status; "incomplete" until the first payment arrives.
+  status               String?
+  currentPeriodEnd     DateTime?
+  /// Set when the subscription will end instead of renewing.
+  cancelAt             DateTime?
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+
+  @@map("organization_billing")
 }

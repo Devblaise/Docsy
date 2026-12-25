@@ -1,6 +1,6 @@
-import Link from "next/link"
-
-import { Button } from "@/components/ui/button"
+import { BillingButton } from "@/components/dashboard/settings/billing/billing-button"
+import { BillingErrorArea } from "@/components/dashboard/settings/billing/billing-error"
+import { ChangePlanDialog } from "@/components/dashboard/settings/billing/change-plan-dialog"
 import {
   Card,
   CardContent,
@@ -8,26 +8,26 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import type { Plan } from "@/config/pricing"
-import type { BillingDetails } from "@/lib/dashboard/placeholder-data"
+import { plans } from "@/config/pricing"
+import type { OrganizationPlan } from "@/lib/billing/plan"
 import { formatDate } from "@/lib/format"
-
-// Until a payment provider is connected, plan changes go to the pricing table.
-const PLANS_HREF = "/#pricing"
 
 /** Amber banner with the current plan, price, renewal date and plan actions. */
 function PlanSummary({
-  plan,
-  billing,
-  upgradeTo,
+  current,
+  canManage,
+  available,
 }: {
-  plan: Plan
-  billing: BillingDetails
-  /** The next plan up, if there is one. */
-  upgradeTo?: Plan
+  current: OrganizationPlan
+  /** Owners and admins. */
+  canManage: boolean
+  /** Whether payments are set up on this server. */
+  available: boolean
 }) {
-  const perPeriod =
-    billing.period === "annual" ? "month, billed yearly" : "month"
+  const { plan, period, renewsAt, cancelAt } = current
+  const isPaid = plan.id !== "free"
+  const upgradeTo = plans[plans.indexOf(plan) + 1]
+  const date = cancelAt ?? renewsAt
 
   return (
     <Card className="bg-brand/10 ring-brand/60 [--card-spacing:--spacing(6)] sm:flex-row sm:items-center">
@@ -36,33 +36,48 @@ function PlanSummary({
           {plan.name} plan
         </CardTitle>
         <CardDescription>
-          ${plan.price[billing.period]} / {perPeriod} · renews{" "}
-          <time dateTime={billing.renewsAt.toISOString()}>
-            {formatDate(billing.renewsAt)}
-          </time>
+          ${plan.price[period]} /{" "}
+          {isPaid && period === "annual" ? "month, billed yearly" : "month"}
+          {isPaid && date ? (
+            <>
+              {cancelAt ? " · ends " : " · renews "}
+              <time dateTime={date.toISOString()}>{formatDate(date)}</time>
+            </>
+          ) : null}
         </CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-wrap gap-2">
-        <Button
-          variant="outline"
-          size="lg"
-          className="h-9 bg-background"
-          nativeButton={false}
-          render={<Link href={PLANS_HREF} />}
-        >
-          Change plan
-        </Button>
-        {upgradeTo ? (
-          <Button
-            size="lg"
-            className="h-9"
-            nativeButton={false}
-            render={<Link href={PLANS_HREF} />}
-          >
-            Upgrade to {upgradeTo.name}
-          </Button>
-        ) : null}
-      </CardContent>
+      {canManage ? (
+        <CardContent>
+          <BillingErrorArea className="flex flex-wrap gap-2">
+            <ChangePlanDialog
+              currentPlanId={plan.id}
+              currentPeriod={period}
+              subscribed={isPaid}
+              ending={cancelAt !== null}
+              disabled={!available}
+            />
+            {cancelAt ? (
+              <BillingButton
+                target="home"
+                size="lg"
+                className="h-9"
+                disabled={!available}
+              >
+                Keep {plan.name}
+              </BillingButton>
+            ) : upgradeTo && upgradeTo.id !== "free" ? (
+              <BillingButton
+                target={{ planId: upgradeTo.id, period }}
+                size="lg"
+                className="h-9"
+                disabled={!available}
+              >
+                Upgrade to {upgradeTo.name}
+              </BillingButton>
+            ) : null}
+          </BillingErrorArea>
+        </CardContent>
+      ) : null}
     </Card>
   )
 }
