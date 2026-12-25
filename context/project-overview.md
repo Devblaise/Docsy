@@ -28,10 +28,13 @@ app/
   (dashboard)/dashboard/settings/  layout (heading + tab nav), page (profile), billing/, danger-zone/, actions.ts
   (dashboard)/onboarding/ page.tsx + actions.ts: name your organization (forced after first sign-in)
   (dashboard)/dashboard/library/  the shared documents: list, upload and delete actions
+  (dashboard)/dashboard/chats/  list, new/, [id]/ and actions.ts (chats are private to their user)
+  (dashboard)/dashboard/search/  passages inside the documents
   (dashboard)/dashboard/members/  the organization's people: roles, removal, invites
   (dashboard)/invite/[id]/  accept an invite link (works before onboarding)
   (staff)/admin/        Docsy staff console, outside the dashboard: requireStaff() on every page
   api/auth/[...all]/    Better Auth route handler
+  api/chats/[id]/answer/  streams an answer and saves it
   api/documents/[id]/file/  checks access, redirects to a signed storage URL
 scripts/staff.mjs       grant or remove staff access (npm run staff)
 proxy.ts                optimistic session-cookie check for the signed-in areas (Next 16 renamed middleware to proxy)
@@ -43,7 +46,8 @@ components/
   auth/                 auth dialog + provider, AuthButton, Google/GitHub buttons, account menu, useSignOut
   onboarding/           onboarding-header, organization-form (client), organization-setup-loader
   dashboard/            dashboard-header.tsx, sidebar/ (app-sidebar, nav-main, nav-user), home/ (home page sections),
-                        library/ (table, filters, upload provider + dialog),
+                        library/ (table, filters, upload provider + dialog), search/,
+                        chat/ (chat-view, new-chat, composer, document-picker, source-reader, use-answer),
                         settings/ (settings-nav, profile-form, sign-in-methods, billing/, danger-zone/)
   shared/               used across the whole app
     container.tsx       max-w-6xl + side padding; every section uses it
@@ -74,9 +78,12 @@ lib/
   organization-name.ts  org name normalize/validate (client + server)
   profile-name.ts       user name normalize/validate (client + server)
   format.ts             formatBytes, formatShortAge, pluralize, formatCents, formatDate
-  ai/embeddings.ts      text → vectors through OpenRouter
+  ai/                   embeddings.ts (text → vectors), chat.ts (writes answers), through OpenRouter
+  chat/                 answer.ts (passages → prompt → saved answer), citations.ts, queries.ts,
+                        questions.ts (checks, per-person limit), types.ts
   documents/            file-types.ts (accepted types, limits), filters.ts (tabs, URLs), queries.ts,
-                        extract.ts (file → text), chunk.ts, indexing.ts (the whole pipeline, retries)
+                        extract.ts (file → text), chunk.ts, indexing.ts (the whole pipeline, retries),
+                        search.ts (by meaning + by words), snippet.ts (highlights)
   storage.ts            private S3 bucket: signed uploads and downloads, deletes
   db.ts                 Prisma client (node-postgres pool, one per process)
   generated/prisma/     generated client: gitignored, rebuilt on `npm install`

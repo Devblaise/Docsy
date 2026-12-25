@@ -129,7 +129,20 @@ Uploaded files become searchable passages: file → text → chunks → vectors 
 - **Recovery:** if the embedding service is down, documents go back to "Queued" with a reason and are retried every 5 minutes while someone has the library open (`IndexingWatcher`). Runs that were cut off restart after 10 minutes, up to 3 times. Failed documents show why and have "Index again".
 - Migration `20261225180000_add_document_chunks` (turns on the `vector` extension): applied to the Neon database in `.env`.
 - Checked in headless Chrome with a throwaway Postgres + pgvector and a fake embeddings API. The embedding code was also run against the real paid model with made-up text (70 passages in about 3 seconds). The owner confirmed real uploads are indexed in the running app.
-- **Not built:** scans and images (they fail with "can't be read yet"), and search itself (embed the question with `input_type: "search_query"`, compare with `<=>`, filter by organization and `embeddingModel`).
+- **Not built:** scans and images (they fail with "can't be read yet").
+
+## Search and chat (2026-12-25)
+
+Built from `chat-main.png`, `chat-page-chat.png`, `chat-sidebar.png`, `choose-from-library-modal.png` and `dashboard-search-page.png`. The chats list has no mockup.
+
+- **Retrieval** (`lib/documents/search.ts`): search by meaning (pgvector) and by words (Postgres full text), merged by rank, always limited to the organization. Used by both pages.
+- **Search page** (`/dashboard/search?q=`): passages with the query's words highlighted (`lib/documents/snippet.ts`), linking to the PDF page. "Ask Docsy" opens a new chat with the question and documents filled in.
+- **Chat flow:** `createChat` saves the chat and its first question → the chat page sees an unanswered question and calls `POST /api/chats/<id>/answer` → the answer streams as JSON lines (`AnswerEvent`) and is saved with its citations, even if the page is closed. An unanswered question is asked again on the next visit.
+- **What the model sees** (`lib/chat/answer.ts`): the chosen documents whole when they're 40 passages or fewer (about 40 pages), otherwise the 14 best passages. Plus the last 6 messages.
+- **Citations** are renumbered from 1 in the order they appear, and invented numbers are dropped (`lib/chat/citations.ts`, shared by server and browser). The cited passage is copied to `chat_citation` and disappears with its document.
+- Also connected: chats in the sidebar and on the home page, questions this month, "Clear history", and the header's search box (a link to the search page).
+- Migration `20261225220000_add_chats`: applied to the Neon database in `.env`. Every dashboard page reads the new tables, so apply it before deploying elsewhere.
+- Checked in headless Chrome on a production build with a throwaway Postgres, real embeddings and a stand-in chat model. Answers were also checked from the real free models with made-up documents: accurate and cited in English, clumsy in German, 10 to 24 seconds before the first words. The owner confirmed chat works in the running app.
 
 ## Mobile tweaks requested
 
@@ -144,7 +157,7 @@ Uploaded files become searchable passages: file → text → chunks → vectors 
 
 1. Connect Neon, apply the migration and test the auth flows end to end.
 2. ⌘K command palette, then wire up "Search docs" and "Try the ⌘K search".
-3. Dashboard pages linked from the sidebar: chats (+ new chat), search, usage. The shell, home, library, members and settings are done.
+3. The usage page, the last one linked from the sidebar.
 4. Test onboarding end to end.
-5. OCR for scanned PDFs and images; then search and chat over the indexed chunks.
-6. Real data models (chats, plan, usage) to replace `lib/dashboard/placeholder-data.ts`.
+5. OCR for scanned PDFs and images.
+6. A real plan model with enforced limits, to replace `lib/dashboard/placeholder-data.ts`.

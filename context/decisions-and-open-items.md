@@ -25,7 +25,7 @@
 - **OAuth tokens encrypted at rest** (`account.encryptOAuthTokens`). Changing `BETTER_AUTH_SECRET` makes stored tokens unreadable (users just sign in with the provider again).
 - **Rate limits:** Better Auth's built-in rule limits `/sign-in/*` to 3 per 10 s per IP; storage is the database so limits survive cold starts. Custom rule keys, if added, omit `/api/auth` (this version matches paths after stripping the base path).
 
-- **Dashboard placeholder data in one file.** Workspace, counts, plan, recent chats and documents come from `lib/dashboard/placeholder-data.ts` (mockup figures). Components depend only on its types, so real queries can replace the getters without touching the UI.
+- **Dashboard placeholder data in one file.** The plan, its question limit and billing come from `lib/dashboard/placeholder-data.ts` (mockup figures). Components depend only on its types, so real queries can replace the getters without touching the UI.
 - **Greeting uses the visitor's clock.** The server doesn't know their time zone, so it renders "Welcome back" and the browser swaps in "Good morning/afternoon/evening" (`useSyncExternalStore`, no hydration mismatch). The text changes once on load.
 - **Sidebar collapses on desktop with ⌘B** (shadcn default). The header's toggle appears only when it's collapsed, so the desktop view matches the mockup.
 - **One sign-out hook** (`components/auth/use-sign-out.ts`) for the header and sidebar menus.
@@ -53,8 +53,15 @@
 - **Uploads go straight from the browser to storage** with a signed form, because Vercel functions cap request bodies at 4.5 MB. Object keys use ids only, never the file name.
 - **Every member can upload and read; members delete only their own uploads**, owners and admins delete anything (owner decision, 2026-12-25).
 - **Files are deleted before their rows**, so a storage failure leaves something to retry instead of an orphaned file.
-- **"Queued" documents count under the "Indexing" tab.** The mockup's "indexed and searchable by meaning" wording waits for search.
+- **"Queued" documents count under the "Indexing" tab.**
 - **Paid embedding model** (owner decision, 2026-12-25): `nvidia/nemotron-3.5-embed-1b` through OpenRouter, about $0.015 per 1M tokens. It is the default in code, and only providers that keep nothing and do not train on the text are allowed. The free version (`:free`) was down that day; its provider also logs the text, so use it with sample files only. It is the same model, so switching needs no re-indexing.
+- **Free chat models for now** (owner decision, 2026-12-25): `z-ai/glm-5.3:free`, then `recursive/flint-v1.1:free` when that's busy, which it was all day. OpenRouter only sends to providers that don't train on the text, but Flint's may keep it. **Before real customers, switch to a paid model** with `OPENROUTER_CHAT_MODELS`: the code then also requires that nothing is kept. Free models share a limit of 20 requests a minute and 1,000 a day across all users.
+- **Chats are private** to the person who started them, even from owners and admins (owner decision, 2026-12-25).
+- **No "97% match" on search results.** The model's scores aren't percentages: a perfect answer scores about 0.5, so the numbers would mislead.
+- **No Contracts / Financials scopes on the search page:** documents don't have categories.
+- **The sidebar keeps its full menu on chat pages**, with recent chats added. The mockup shows only Home and recent chats.
+- **Answers never show images, HTML or links** from the model, since it reads files that may contain planted instructions.
+- **10 questions a minute per person**, so nobody uses up the shared limit.
 - **Vectors are cut to 1,024 numbers** (the model returns 2,048 and supports this). Each document records its model, because vectors from different models can't be compared.
 - **No vector index yet:** searches are limited to one organization, where an exact scan is fast enough. Add one when libraries grow large.
 - **.doc, .ppt and .xls are refused** with advice to save as the newer format: there is no good reader for them.
@@ -77,7 +84,7 @@
 - **All pricing buttons open sign-up**, including "Get Business". Should Business go to sales/contact instead?
 - **Signed-in header** reads the session on the client (`useSession`) so marketing pages stay static. While it loads, the visitor buttons hold their space invisibly so signed-in users don't see "Sign in" flash. Signing out on the landing page stays on the page; on the dashboard it goes to `/`.
 - **Hero / pricing / footer CTA buttons still open sign-up for signed-in users.** Could send them to `/dashboard` instead.
-- **Dashboard links that 404 for now:** New chat (`/dashboard/chats/new`), Chats, Search, Usage, and each recent chat row (`/dashboard/chats/<id>`).
+- **Dashboard link that 404s for now:** Usage.
 - **Storage setup for production:** local is done (bucket `document-store`). Set `STORAGE_*` per Vercel environment too. `neon env pull` writes `AWS_*` names, which the app ignores: rename them (see `.env.example`).
 - **Upload limits:** 50 MB per file, about 1,500 pages of text, and 17 extensions (`lib/documents/file-types.ts`), while the marketing copy says "40+ formats". The Free plan's 5-document limit and a per-user upload rate limit aren't enforced yet (plans aren't real).
 - **Invitations** are shared as links. To email them, add a provider and `sendInvitationEmail` in `lib/auth/index.ts`.
@@ -85,7 +92,7 @@
 - **Staff console still to build:** suspending users, plans and usage per user, security settings (maintenance mode, sign-ups) and logs. Add an audit log with the first action that changes an account.
 - **Billing isn't connected** (no Stripe or other provider): plan, card and invoices are placeholders; "Update" and "Download" are disabled; "Change plan" / "Upgrade" go to `/#pricing`.
 - **Avatar upload** is disabled until there is file storage ; `lib/storage.ts` now exists, but avatars need a public bucket.
-- **"Clear history"** is disabled until chats are stored.
+- **The 50-question limit is only displayed**, not enforced: plans aren't real yet. The count is for the whole organization, this calendar month (UTC).
 - **"Manage account" (header menu)** now resolves: `/dashboard/settings` exists.
 - **Visual check:** sections were checked with the type checker, lint and the server's HTML, never by screenshot. The owner has been checking the look in the browser.
 
