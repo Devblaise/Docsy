@@ -4,6 +4,7 @@ import { APIError } from "better-auth/api"
 import { revalidatePath } from "next/cache"
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
+import { after } from "next/server"
 
 import { dashboardPaths } from "@/config/dashboard"
 import { auth } from "@/lib/auth"
@@ -11,11 +12,14 @@ import {
   canManageOrganization,
   requireOrganization,
 } from "@/lib/auth/organization"
+import { MAX_AVATAR_UPLOAD_BYTES } from "@/lib/avatar"
+import { cleanUpAvatars, saveAvatar } from "@/lib/avatar-storage"
 import {
   normalizeOrganizationName,
   validateOrganizationName,
 } from "@/lib/organization-name"
 import { normalizeProfileName, validateProfileName } from "@/lib/profile-name"
+import { isStorageConfigured } from "@/lib/storage"
 
 export type FormState = {
   status?: "success" | "error"
@@ -87,14 +91,56 @@ export async function updateProfile(
   return { status: "success", message: "Changes saved." }
 }
 
+/** Replaces the profile photo. The browser has already cropped and shrunk it. */
+export async function uploadAvatar(formData: FormData): Promise<FormState> {
+  const { user } = await requireOrganization(dashboardPaths.settings)
+  if (!isStorageConfigured) {
+    console.error("[settings] STORAGE_* environment variables are not set")
+    return { status: "error", message: "File storage isn't set up yet." }
+  }
+
+  const photo = formData.get("photo")
+  if (!(photo instanceof File) || photo.size === 0) {
+    return { status: "error", message: "Choose a photo first." }
+  }
+  if (photo.size > MAX_AVATAR_UPLOAD_BYTES) {
+    return { status: "error", message: "That photo is too large." }
+  }
+
+  try {
+    const saved = await saveAvatar(
+      user.id,
+      new Uint8Array(await photo.arrayBuffer())
+    )
+    if (!saved) {
+      return { status: "error", message: "Use a JPG, PNG or WebP photo." }
+    }
+    await auth.api.updateUser({
+      body: { image: saved.url },
+      headers: await headers(),
+    })
+    // Only once the new one is in place.
+    after(() => cleanUpAvatars(user.id, saved.file))
+  } catch (error) {
+    console.error("[settings] couldn't upload avatar", error)
+    return {
+      status: "error",
+      message: "We couldn't upload your photo. Please try again.",
+    }
+  }
+  revalidateDashboard()
+  return { status: "success", message: "Photo updated." }
+}
+
 /** Removes the profile photo; the avatar falls back to initials. */
 export async function removeAvatar(): Promise<FormState> {
-  await requireOrganization(dashboardPaths.settings)
+  const { user } = await requireOrganization(dashboardPaths.settings)
   try {
     await auth.api.updateUser({
       body: { image: null },
       headers: await headers(),
     })
+    after(() => cleanUpAvatars(user.id))
   } catch (error) {
     console.error("[settings] couldn't remove avatar", error)
     return {

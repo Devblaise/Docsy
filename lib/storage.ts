@@ -5,7 +5,9 @@ import {
   GetObjectCommand,
   HeadObjectCommand,
   ListObjectsV2Command,
+  NoSuchKey,
   NotFound,
+  PutObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3"
 import { createPresignedPost } from "@aws-sdk/s3-presigned-post"
@@ -161,18 +163,15 @@ export async function deleteStoredDocuments(documents: DocumentRef[]) {
   if (documents.length > 0) await deleteKeys(documents.map(documentKey))
 }
 
-/** Every file of an organization, including unfinished uploads. */
-export async function deleteOrganizationFiles(organizationId: string) {
-  // Without storage nothing was ever uploaded: don't block account deletion.
-  if (!storage) return
-  const { client, bucket } = storage
+async function listKeys(prefix: string) {
+  const { client, bucket } = requireStorage()
   const keys: string[] = []
   let token: string | undefined
   do {
     const page = await client.send(
       new ListObjectsV2Command({
         Bucket: bucket,
-        Prefix: organizationPrefix(organizationId),
+        Prefix: prefix,
         ContinuationToken: token,
       })
     )
@@ -181,5 +180,57 @@ export async function deleteOrganizationFiles(organizationId: string) {
     }
     token = page.NextContinuationToken
   } while (token)
-  await deleteKeys(keys)
+  return keys
+}
+
+/** Every file of an organization, including unfinished uploads. */
+export async function deleteOrganizationFiles(organizationId: string) {
+  // Without storage nothing was ever uploaded: don't block account deletion.
+  if (!storage) return
+  await deleteKeys(await listKeys(organizationPrefix(organizationId)))
+}
+
+function avatarPrefix(userId: string) {
+  return `avatars/${userId}/`
+}
+
+export async function storeAvatar(
+  userId: string,
+  file: string,
+  bytes: Uint8Array
+) {
+  const { client, bucket } = requireStorage()
+  await client.send(
+    new PutObjectCommand({
+      Bucket: bucket,
+      Key: avatarPrefix(userId) + file,
+      Body: bytes,
+      ContentType: "image/webp",
+    })
+  )
+}
+
+/** Null if it's been replaced or removed. */
+export async function getStoredAvatar(userId: string, file: string) {
+  if (!storage) return null
+  try {
+    const { Body } = await storage.client.send(
+      new GetObjectCommand({
+        Bucket: storage.bucket,
+        Key: avatarPrefix(userId) + file,
+      })
+    )
+    return Body ? new Uint8Array(await Body.transformToByteArray()) : null
+  } catch (error) {
+    if (error instanceof NoSuchKey) return null
+    throw error
+  }
+}
+
+/** Deletes a user's profile photos, except the one to keep. */
+export async function deleteUserAvatars(userId: string, keepFile?: string) {
+  if (!storage) return
+  const prefix = avatarPrefix(userId)
+  const keys = await listKeys(prefix)
+  await deleteKeys(keys.filter((key) => key !== prefix + keepFile))
 }

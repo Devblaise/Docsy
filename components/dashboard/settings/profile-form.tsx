@@ -1,13 +1,13 @@
 "use client"
 
-import { useActionState, useState, useTransition } from "react"
+import { useActionState, useState } from "react"
 
 import {
-  removeAvatar,
   updateProfile,
   type FormState,
 } from "@/app/(dashboard)/dashboard/settings/actions"
-import { UserAvatar, type AvatarUser } from "@/components/shared/user-avatar"
+import { AvatarField } from "@/components/dashboard/settings/avatar-field"
+import type { AvatarUser } from "@/components/shared/user-avatar"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -59,8 +59,6 @@ function ProfileForm({
     updateProfile,
     {}
   )
-  const [avatarState, setAvatarState] = useState<FormState>({})
-  const [removingAvatar, startRemovingAvatar] = useTransition()
 
   // Compared as the server will store them, so "Ada  Lovelace" isn't a change.
   const dirty =
@@ -88,30 +86,7 @@ function ProfileForm({
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-6">
-          <div className="flex flex-wrap items-center gap-4">
-            <UserAvatar user={user} className="size-16 text-xl" />
-            {/* Needs file storage before photos can be uploaded. */}
-            <Button variant="outline" disabled>
-              Upload new
-            </Button>
-            <Button
-              variant="outline"
-              disabled={!user.image || removingAvatar}
-              onClick={() =>
-                startRemovingAvatar(async () => {
-                  setAvatarState(await removeAvatar())
-                })
-              }
-            >
-              {removingAvatar ? <Spinner data-icon="inline-start" /> : null}
-              Remove
-            </Button>
-            {avatarState.status === "error" ? (
-              <FieldError className="basis-full">
-                {avatarState.message}
-              </FieldError>
-            ) : null}
-          </div>
+          <AvatarField user={user} />
 
           <Separator />
 

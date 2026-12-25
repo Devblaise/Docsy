@@ -11,7 +11,7 @@ import { siteConfig } from "@/config/site"
 import { endOrganizationBilling } from "@/lib/billing/customer"
 import { db } from "@/lib/db"
 import { INVITATION_DAYS } from "@/lib/organization-roles"
-import { deleteOrganizationFiles } from "@/lib/storage"
+import { deleteOrganizationFiles, deleteUserAvatars } from "@/lib/storage"
 
 /** Reads a provider's OAuth credentials; it's enabled only when both are set. */
 function provider(id: "GOOGLE" | "GITHUB") {
@@ -114,6 +114,7 @@ export const auth = betterAuth({
       enabled: true,
       beforeDelete: async (user) => {
         await deleteOrganizationsOwnedBy(user.id)
+        await deleteUserAvatars(user.id)
       },
     },
   },
