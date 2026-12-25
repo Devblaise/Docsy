@@ -120,6 +120,17 @@ Built from `dashboard-library-page.png`, `chat-main.png` (drop area) and `upload
 - Migration `20261225120000_add_documents`: applied to the database in `.env` (checked 2026-12-25). Every dashboard page queries the table, so apply it before deploying elsewhere.
 - Checked in headless Chrome against a throwaway Postgres and a local S3 stand-in that enforces the signed policy. The storage code (signed upload, size limit, download, delete) was also checked against the real Neon bucket, and the owner confirmed a browser upload to it.
 
+## Document indexing (2026-12-25)
+
+Uploaded files become searchable passages: file → text → chunks → vectors in Postgres (pgvector).
+
+- **Runs after the response** (`after()` in `finishUpload`), inside the dashboard's functions (`maxDuration = 300` in the dashboard layout). Code: `lib/documents/indexing.ts`, `extract.ts`, `chunk.ts`, `lib/ai/embeddings.ts`.
+- **Text:** `unpdf` for PDFs (per page), `officeparser` for Word, slides, spreadsheets, RTF and OpenDocument. Chunks are up to 1,800 characters and never span two pages, slides or sheets, so each can be cited.
+- **Recovery:** if the embedding service is down, documents go back to "Queued" with a reason and are retried every 5 minutes while someone has the library open (`IndexingWatcher`). Runs that were cut off restart after 10 minutes, up to 3 times. Failed documents show why and have "Index again".
+- Migration `20261225180000_add_document_chunks` (turns on the `vector` extension): applied to the Neon database in `.env`.
+- Checked in headless Chrome with a throwaway Postgres + pgvector and a fake embeddings API. The embedding code was also run against the real paid model with made-up text (70 passages in about 3 seconds). The owner confirmed real uploads are indexed in the running app.
+- **Not built:** scans and images (they fail with "can't be read yet"), and search itself (embed the question with `input_type: "search_query"`, compare with `<=>`, filter by organization and `embeddingModel`).
+
 ## Mobile tweaks requested
 
 - Features and testimonials cards swipe sideways on mobile instead of stacking.
@@ -135,5 +146,5 @@ Built from `dashboard-library-page.png`, `chat-main.png` (drop area) and `upload
 2. ⌘K command palette, then wire up "Search docs" and "Try the ⌘K search".
 3. Dashboard pages linked from the sidebar: chats (+ new chat), search, usage. The shell, home, library, members and settings are done.
 4. Test onboarding end to end.
-5. Document indexing: text extraction, OCR and embeddings for `queued` documents, setting `indexing` → `indexed` / `failed`, plus page counts.
+5. OCR for scanned PDFs and images; then search and chat over the indexed chunks.
 6. Real data models (chats, plan, usage) to replace `lib/dashboard/placeholder-data.ts`.

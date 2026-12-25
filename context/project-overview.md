@@ -74,7 +74,9 @@ lib/
   organization-name.ts  org name normalize/validate (client + server)
   profile-name.ts       user name normalize/validate (client + server)
   format.ts             formatBytes, formatShortAge, pluralize, formatCents, formatDate
-  documents/            file-types.ts (accepted types, limits), filters.ts (tabs, URLs), queries.ts
+  ai/embeddings.ts      text → vectors through OpenRouter
+  documents/            file-types.ts (accepted types, limits), filters.ts (tabs, URLs), queries.ts,
+                        extract.ts (file → text), chunk.ts, indexing.ts (the whole pipeline, retries)
   storage.ts            private S3 bucket: signed uploads and downloads, deletes
   db.ts                 Prisma client (node-postgres pool, one per process)
   generated/prisma/     generated client: gitignored, rebuilt on `npm install`

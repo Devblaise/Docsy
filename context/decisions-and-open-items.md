@@ -53,7 +53,11 @@
 - **Uploads go straight from the browser to storage** with a signed form, because Vercel functions cap request bodies at 4.5 MB. Object keys use ids only, never the file name.
 - **Every member can upload and read; members delete only their own uploads**, owners and admins delete anything (owner decision, 2026-12-25).
 - **Files are deleted before their rows**, so a storage failure leaves something to retry instead of an orphaned file.
-- **New uploads show "Queued", not "Indexing…"**, until indexing exists. They count under the "Indexing" tab. The mockup's "indexed and searchable by meaning" and "Documents indexed" wording waits for indexing too.
+- **"Queued" documents count under the "Indexing" tab.** The mockup's "indexed and searchable by meaning" wording waits for search.
+- **Paid embedding model** (owner decision, 2026-12-25): `nvidia/nemotron-3.5-embed-1b` through OpenRouter, about $0.015 per 1M tokens. It is the default in code, and only providers that keep nothing and do not train on the text are allowed. The free version (`:free`) was down that day; its provider also logs the text, so use it with sample files only. It is the same model, so switching needs no re-indexing.
+- **Vectors are cut to 1,024 numbers** (the model returns 2,048 and supports this). Each document records its model, because vectors from different models can't be compared.
+- **No vector index yet:** searches are limited to one organization, where an exact scan is fast enough. Add one when libraries grow large.
+- **.doc, .ppt and .xls are refused** with advice to save as the newer format: there is no good reader for them.
 - **Unfinished uploads** are hidden, and removed after a day when someone in the organization next uploads.
 
 ## Placeholders to replace before launch
@@ -75,7 +79,7 @@
 - **Hero / pricing / footer CTA buttons still open sign-up for signed-in users.** Could send them to `/dashboard` instead.
 - **Dashboard links that 404 for now:** New chat (`/dashboard/chats/new`), Chats, Search, Usage, and each recent chat row (`/dashboard/chats/<id>`).
 - **Storage setup for production:** local is done (bucket `document-store`). Set `STORAGE_*` per Vercel environment too. `neon env pull` writes `AWS_*` names, which the app ignores: rename them (see `.env.example`).
-- **Upload limits:** 50 MB per file and 20 extensions (`lib/documents/file-types.ts`), while the marketing copy says "40+ formats". The Free plan's 5-document limit and a per-user upload rate limit aren't enforced yet (plans aren't real).
+- **Upload limits:** 50 MB per file, about 1,500 pages of text, and 17 extensions (`lib/documents/file-types.ts`), while the marketing copy says "40+ formats". The Free plan's 5-document limit and a per-user upload rate limit aren't enforced yet (plans aren't real).
 - **Invitations** are shared as links. To email them, add a provider and `sendInvitationEmail` in `lib/auth/index.ts`.
 - **Members can't leave an organization themselves** yet; an owner or admin removes them.
 - **Staff console still to build:** suspending users, plans and usage per user, security settings (maintenance mode, sign-ups) and logs. Add an audit log with the first action that changes an account.
