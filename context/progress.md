@@ -144,6 +144,26 @@ Built from `chat-main.png`, `chat-page-chat.png`, `chat-sidebar.png`, `choose-fr
 - Migration `20261225220000_add_chats`: applied to the Neon database in `.env`. Every dashboard page reads the new tables, so apply it before deploying elsewhere.
 - Checked in headless Chrome on a production build with a throwaway Postgres, real embeddings and a stand-in chat model. Answers were also checked from the real free models with made-up documents: accurate and cited in English, clumsy in German, 10 to 24 seconds before the first words. The owner confirmed chat works in the running app.
 
+## Billing with Stripe (2026-12-25)
+
+Paid plans are real: subscribe through Stripe Checkout, everything else in Stripe's customer portal.
+
+- **Constants:** `config/stripe.ts` (product ids, price lookup keys, webhook events). `npm run stripe:setup` creates the products, prices and portal settings from `config/pricing.ts`; safe to run again.
+- **Billing page:** real plan, card and invoices. "Change plan" opens a dialog with every plan, monthly or annual. Owners and admins only; members see just the plan.
+- **Registering a plan:** the webhook (`/api/stripe/webhook`) copies the subscription into `organization_billing` through `lib/billing/sync.ts`. `/dashboard/settings/billing/return` does the same when someone comes back from Stripe.
+- **The plan everywhere else** comes from `getOrganizationPlan()` (`lib/billing/plan.ts`); `lib/dashboard/placeholder-data.ts` is gone.
+- Deleting an account or organization cancels its subscription first.
+- Migration `20261225230000_add_billing`: applied to the Neon database in `.env`. Every dashboard page reads the table, so apply it before deploying elsewhere.
+- Checked in headless Chrome with a throwaway Postgres and a local stand-in for Stripe, with requests validated by Stripe's `stripe-mock`: checkout, upgrade, cancel, failed and delayed payments, roles, Stripe being down, account deletion, simultaneous webhooks. The owner then paid for Pro monthly in the real Stripe sandbox: subscription, $19 invoice and saved plan match, and so does a cancellation at period end. Upgrades haven't been tried there yet.
+- Local webhooks: keep `npm run stripe:listen` running (needs the Stripe CLI).
+
+## Profile photos (2026-12-25)
+
+- **Upload new / Remove work** (`components/dashboard/settings/avatar-field.tsx`). The browser crops the photo to 512 px and sends it to a server action, which checks and redraws it as WebP with `sharp` (`lib/avatar-storage.ts`). Rules: `lib/avatar.ts`.
+- Photos are in the private bucket under `avatars/<user id>/`, served to signed-in people by `/api/avatars/<user id>/<file>`. Old ones are deleted on replace, remove and account deletion.
+- **Fixed: changes to the name or photo didn't show until a reload.** `getSession()` now reads cookies through `cookies()`, which includes those a server action has just set; `headers()` doesn't.
+- Checked in headless Chrome with a throwaway Postgres and S3 stand-in. Storing, reading and deleting were also checked against the real Neon bucket.
+
 ## Mobile tweaks requested
 
 - Features and testimonials cards swipe sideways on mobile instead of stacking.
@@ -160,4 +180,4 @@ Built from `chat-main.png`, `chat-page-chat.png`, `chat-sidebar.png`, `choose-fr
 3. The usage page, the last one linked from the sidebar.
 4. Test onboarding end to end.
 5. OCR for scanned PDFs and images.
-6. A real plan model with enforced limits, to replace `lib/dashboard/placeholder-data.ts`.
+6. Enforce the plans' document and question limits.

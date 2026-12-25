@@ -25,7 +25,6 @@
 - **OAuth tokens encrypted at rest** (`account.encryptOAuthTokens`). Changing `BETTER_AUTH_SECRET` makes stored tokens unreadable (users just sign in with the provider again).
 - **Rate limits:** Better Auth's built-in rule limits `/sign-in/*` to 3 per 10 s per IP; storage is the database so limits survive cold starts. Custom rule keys, if added, omit `/api/auth` (this version matches paths after stripping the base path).
 
-- **Dashboard placeholder data in one file.** The plan, its question limit and billing come from `lib/dashboard/placeholder-data.ts` (mockup figures). Components depend only on its types, so real queries can replace the getters without touching the UI.
 - **Greeting uses the visitor's clock.** The server doesn't know their time zone, so it renders "Welcome back" and the browser swaps in "Good morning/afternoon/evening" (`useSyncExternalStore`, no hydration mismatch). The text changes once on load.
 - **Sidebar collapses on desktop with ⌘B** (shadcn default). The header's toggle appears only when it's collapsed, so the desktop view matches the mockup.
 - **One sign-out hook** (`components/auth/use-sign-out.ts`) for the header and sidebar menus.
@@ -67,6 +66,13 @@
 - **.doc, .ppt and .xls are refused** with advice to save as the newer format: there is no good reader for them.
 - **Unfinished uploads** are hidden, and removed after a day when someone in the organization next uploads.
 
+- **Profile photos stay in the private bucket** behind a sign-in check, so no public bucket is needed. SVG is refused because it can contain scripts.
+- **Plans belong to the organization**, not the person. Owners and admins manage billing.
+- **Stripe is the source of truth.** Every webhook re-reads the subscription instead of trusting the event, so late or repeated events do no harm. Cards and invoices are never stored.
+- **A subscription's plan is read from its Stripe product**, so changing prices doesn't affect existing subscribers. Price ids are found by lookup key, not env vars.
+- **A failed renewal keeps the plan** while Stripe retries the card (`past_due`). A plan doesn't start until its first payment has arrived.
+- **Plan changes apply at once**, with the difference charged or credited. Canceling keeps the plan until the period ends.
+
 ## Placeholders to replace before launch
 
 - **Testimonials** (Dana Reyes, Marcus Osei, Sara Kim): copied from the mockup. They must be real, approved quotes before launch, since fake testimonials can break advertising rules.
@@ -86,13 +92,12 @@
 - **Hero / pricing / footer CTA buttons still open sign-up for signed-in users.** Could send them to `/dashboard` instead.
 - **Dashboard link that 404s for now:** Usage.
 - **Storage setup for production:** local is done (bucket `document-store`). Set `STORAGE_*` per Vercel environment too. `neon env pull` writes `AWS_*` names, which the app ignores: rename them (see `.env.example`).
-- **Upload limits:** 50 MB per file, about 1,500 pages of text, and 17 extensions (`lib/documents/file-types.ts`), while the marketing copy says "40+ formats". The Free plan's 5-document limit and a per-user upload rate limit aren't enforced yet (plans aren't real).
+- **Upload limits:** 50 MB per file, about 1,500 pages of text, and 17 extensions (`lib/documents/file-types.ts`), while the marketing copy says "40+ formats". The Free plan's 5-document limit and a per-user upload rate limit aren't enforced yet.
 - **Invitations** are shared as links. To email them, add a provider and `sendInvitationEmail` in `lib/auth/index.ts`.
 - **Members can't leave an organization themselves** yet; an owner or admin removes them.
 - **Staff console still to build:** suspending users, plans and usage per user, security settings (maintenance mode, sign-ups) and logs. Add an audit log with the first action that changes an account.
-- **Billing isn't connected** (no Stripe or other provider): plan, card and invoices are placeholders; "Update" and "Download" are disabled; "Change plan" / "Upgrade" go to `/#pricing`.
-- **Avatar upload** is disabled until there is file storage ; `lib/storage.ts` now exists, but avatars need a public bucket.
-- **The 50-question limit is only displayed**, not enforced: plans aren't real yet. The count is for the whole organization, this calendar month (UTC).
+- **Stripe before launch:** live keys, `npm run stripe:setup -- --live`, and a webhook endpoint with the events in `config/stripe.ts`. Decide what refunds, disputes and fraud warnings should do to a plan (not handled), what happens when all card retries fail (Stripe's billing settings), and whether to collect tax (Stripe Tax is off).
+- **Plan limits are only displayed**, not enforced (5, 50 or unlimited questions). The count is for the whole organization, this calendar month (UTC).
 - **"Manage account" (header menu)** now resolves: `/dashboard/settings` exists.
 - **Visual check:** sections were checked with the type checker, lint and the server's HTML, never by screenshot. The owner has been checking the look in the browser.
 
