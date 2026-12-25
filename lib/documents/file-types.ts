@@ -4,14 +4,11 @@
 /** Extension → content type. The server picks the type, never the browser. */
 export const documentTypes: Record<string, string> = {
   pdf: "application/pdf",
-  doc: "application/msword",
   docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   odt: "application/vnd.oasis.opendocument.text",
   rtf: "application/rtf",
-  ppt: "application/vnd.ms-powerpoint",
   pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
   odp: "application/vnd.oasis.opendocument.presentation",
-  xls: "application/vnd.ms-excel",
   xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   ods: "application/vnd.oasis.opendocument.spreadsheet",
   csv: "text/csv",
@@ -41,9 +38,33 @@ export function fileExtension(name: string) {
   return dot > 0 ? name.slice(dot + 1).toLowerCase() : ""
 }
 
+/** Office formats from before 2007, which can't be read. */
+const legacyFormats: Record<string, string> = {
+  doc: "docx",
+  ppt: "pptx",
+  xls: "xlsx",
+}
+
+const partUnits: Record<string, "page" | "slide" | "sheet"> = {
+  pdf: "page",
+  pptx: "slide",
+  odp: "slide",
+  xlsx: "sheet",
+  ods: "sheet",
+}
+
+/** What a format is divided into, or null (Word files have no fixed pages). */
+export function partUnit(extension: string) {
+  return partUnits[extension] ?? null
+}
+
 /** Why a file can't be uploaded, or null when it can. */
 export function validateFile({ name, size }: { name: string; size: number }) {
-  if (!Object.hasOwn(documentTypes, fileExtension(name))) {
+  const extension = fileExtension(name)
+  if (Object.hasOwn(legacyFormats, extension)) {
+    return `Save it as .${legacyFormats[extension]} and upload that instead.`
+  }
+  if (!Object.hasOwn(documentTypes, extension)) {
     return "This file type isn't supported."
   }
   if (name.length > MAX_NAME_LENGTH) return "The file name is too long."

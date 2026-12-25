@@ -18,6 +18,8 @@ const listSelect = {
   status: true,
   createdAt: true,
   uploadedById: true,
+  partCount: true,
+  indexError: true,
 } satisfies Prisma.DocumentSelect
 
 export type LibraryDocument = Prisma.DocumentGetPayload<{
@@ -34,6 +36,22 @@ function inLibrary(organizationId: string) {
 
 export function countDocuments(organizationId: string) {
   return db.document.count({ where: inLibrary(organizationId) })
+}
+
+/** Whether anything is on its way to being indexed, and if it's moving. */
+export async function getIndexingState(organizationId: string) {
+  const [active, waiting] = await Promise.all([
+    db.document.count({
+      where: {
+        organizationId,
+        OR: [{ status: "indexing" }, { status: "queued", indexError: null }],
+      },
+    }),
+    db.document.count({
+      where: { organizationId, status: "queued", indexError: { not: null } },
+    }),
+  ])
+  return { active: active > 0, pending: active + waiting > 0 }
 }
 
 export function getRecentDocuments(organizationId: string) {

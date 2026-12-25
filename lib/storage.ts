@@ -125,6 +125,16 @@ export async function signDownload(
   )
 }
 
+/** The whole file in memory, for indexing (at most MAX_FILE_BYTES). */
+export async function getStoredDocument(document: DocumentRef) {
+  const { client, bucket } = requireStorage()
+  const { Body } = await client.send(
+    new GetObjectCommand({ Bucket: bucket, Key: documentKey(document) })
+  )
+  if (!Body) throw new Error("Storage returned an empty response")
+  return Body.transformToByteArray()
+}
+
 /** Throws if anything is left, so callers keep the rows and can try again. */
 async function deleteKeys(keys: string[]) {
   const { client, bucket } = requireStorage()

@@ -4,11 +4,15 @@ import {
   DownloadIcon,
   EllipsisVerticalIcon,
   ExternalLinkIcon,
+  RotateCwIcon,
   Trash2Icon,
 } from "lucide-react"
 import { useState, useTransition } from "react"
 
-import { deleteDocument } from "@/app/(dashboard)/dashboard/library/actions"
+import {
+  deleteDocument,
+  retryIndexing,
+} from "@/app/(dashboard)/dashboard/library/actions"
 import { DocumentLink } from "@/components/dashboard/library/document-link"
 import {
   AlertDialog,
@@ -31,18 +35,30 @@ import {
 import { FieldError } from "@/components/ui/field"
 import { Spinner } from "@/components/ui/spinner"
 import { documentFilePath, opensInBrowser } from "@/lib/documents/file-types"
+import type { DocumentStatus } from "@/lib/generated/prisma/enums"
 
 /** Row menu: open, download, and delete for people who may. */
 function DocumentActions({
   document,
   canDelete,
 }: {
-  document: { id: string; name: string; extension: string }
+  document: {
+    id: string
+    name: string
+    extension: string
+    status: DocumentStatus
+  }
   canDelete: boolean
 }) {
   const [open, setOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [deleting, startDeleting] = useTransition()
+  const [, startRetrying] = useTransition()
+
+  async function retry() {
+    // If it can't even be queued, the row stays "Failed".
+    await retryIndexing(document.id)
+  }
 
   function confirm() {
     startDeleting(async () => {
@@ -82,6 +98,12 @@ function DocumentActions({
               <DownloadIcon />
               Download
             </DropdownMenuItem>
+            {document.status === "failed" ? (
+              <DropdownMenuItem onClick={() => startRetrying(() => retry())}>
+                <RotateCwIcon />
+                Index again
+              </DropdownMenuItem>
+            ) : null}
           </DropdownMenuGroup>
           {canDelete ? (
             <>

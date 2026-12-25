@@ -161,21 +161,48 @@ enum DocumentStatus {
 /// bytes are in object storage, under a key derived from the two ids
 /// (`documentKey` in lib/storage.ts). This row decides who may touch them.
 model Document {
-  id             String         @id @default(uuid())
+  id             String          @id @default(uuid())
   organizationId String
-  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   /// Null once the uploader deletes their account: the library keeps the file.
   uploadedById   String?
-  uploadedBy     User?          @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  uploadedBy     User?           @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
   name           String
   /// Lowercase, without the dot: a key of `documentTypes`.
   extension      String
   sizeBytes      Int
-  status         DocumentStatus @default(uploading)
-  createdAt      DateTime       @default(now())
-  updatedAt      DateTime       @updatedAt
+  status         DocumentStatus  @default(uploading)
+  /// Pages, slides or sheets. Null for formats without them, or before indexing.
+  partCount      Int?
+  /// Why indexing failed, or why it's waiting, in words for the user.
+  indexError     String?
+  /// Runs since the last success or manual retry, so a file that crashes the
+  /// indexer isn't tried forever.
+  indexAttempts  Int             @default(0)
+  /// Vectors from different models can't be compared.
+  embeddingModel String?
+  chunks         DocumentChunk[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
 
   @@index([organizationId, createdAt])
   @@index([uploadedById])
   @@map("document")
+}
+
+/// A searchable passage of a document. Written with raw SQL
+/// (lib/documents/indexing.ts): Prisma has no vector type.
+model DocumentChunk {
+  id         String                      @id @default(uuid())
+  documentId String
+  document   Document                    @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  /// Order within the document, from 0.
+  position   Int
+  /// Page, slide or sheet number, from 1, for citations.
+  part       Int?
+  content    String
+  embedding  Unsupported("vector(1024)")
+
+  @@unique([documentId, position])
+  @@map("document_chunk")
 }

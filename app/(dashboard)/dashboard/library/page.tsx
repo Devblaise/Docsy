@@ -3,6 +3,7 @@ import { FileSearchIcon, LibraryIcon } from "lucide-react"
 
 import { DashboardHeader } from "@/components/dashboard/dashboard-header"
 import { DocumentTable } from "@/components/dashboard/library/document-table"
+import { IndexingWatcher } from "@/components/dashboard/library/indexing-watcher"
 import { LibraryFilters } from "@/components/dashboard/library/library-filters"
 import { LibraryPagination } from "@/components/dashboard/library/library-pagination"
 import { LibrarySearch } from "@/components/dashboard/library/library-search"
@@ -23,6 +24,7 @@ import {
 import { libraryFilters, libraryHref } from "@/lib/documents/filters"
 import {
   countDocuments,
+  getIndexingState,
   getLibraryPage,
   LIBRARY_PAGE_SIZE,
 } from "@/lib/documents/queries"
@@ -52,20 +54,25 @@ export default async function LibraryPage({
   const filter =
     libraryFilters.find(({ id }) => id === first(params.status)) ??
     libraryFilters[0]
-  const [documentCount, { documents, counts, total, page, pageCount }] =
-    await Promise.all([
-      countDocuments(organization.id),
-      getLibraryPage(organization.id, {
-        filter,
-        query,
-        page: Number.parseInt(first(params.page), 10) || 1,
-      }),
-    ])
+  const [
+    documentCount,
+    indexing,
+    { documents, counts, total, page, pageCount },
+  ] = await Promise.all([
+    countDocuments(organization.id),
+    getIndexingState(organization.id),
+    getLibraryPage(organization.id, {
+      filter,
+      query,
+      page: Number.parseInt(first(params.page), 10) || 1,
+    }),
+  ])
   const start = (page - 1) * LIBRARY_PAGE_SIZE
 
   return (
     <>
       <DashboardHeader title="Library" user={user} />
+      {indexing.pending ? <IndexingWatcher active={indexing.active} /> : null}
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-10 sm:px-6 lg:py-12">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex min-w-0 flex-col gap-2">

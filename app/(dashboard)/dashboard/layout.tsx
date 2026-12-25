@@ -10,6 +10,10 @@ import {
 import { getWorkspaceSummary } from "@/lib/dashboard/placeholder-data"
 import { countDocuments } from "@/lib/documents/queries"
 
+// Seconds. Uploads can finish on any dashboard page, and documents are indexed
+// after that response (lib/documents/indexing.ts).
+export const maxDuration = 300
+
 export default async function DashboardLayout({
   children,
 }: Readonly<{
