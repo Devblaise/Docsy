@@ -1,3 +1,4 @@
+import { ClearLibraryDialog } from "@/components/dashboard/settings/danger-zone/clear-library-dialog"
 import { DeleteAccountDialog } from "@/components/dashboard/settings/danger-zone/delete-account-dialog"
 import { Button } from "@/components/ui/button"
 import {
@@ -25,9 +26,11 @@ const rowClassName =
 function DangerZoneCard({
   email,
   canClearLibrary,
+  documentCount,
 }: {
   email: string
   canClearLibrary: boolean
+  documentCount: number
 }) {
   return (
     <Card className="gap-0 py-0 ring-destructive/50">
@@ -40,7 +43,7 @@ function DangerZoneCard({
         </CardDescription>
       </CardHeader>
       <ItemGroup className="gap-0">
-        {/* Chats and documents aren't stored yet: these get wired up with them. */}
+        {/* Chats aren't stored yet: this gets wired up with them. */}
         <Item role="listitem" className={rowClassName}>
           <ItemContent className="min-w-48">
             <ItemTitle className="text-[15px]">Clear chat history</ItemTitle>
@@ -60,13 +63,14 @@ function DangerZoneCard({
             <ItemContent className="min-w-48">
               <ItemTitle className="text-[15px]">Clear all documents</ItemTitle>
               <ItemDescription>
-                Delete every document and its embeddings from your library.
+                Delete every document in your organization&apos;s library.
               </ItemDescription>
             </ItemContent>
             <ItemActions>
-              <Button variant="outline" className={outlineDestructive} disabled>
-                Clear library
-              </Button>
+              <ClearLibraryDialog
+                documentCount={documentCount}
+                className={outlineDestructive}
+              />
             </ItemActions>
           </Item>
         ) : null}

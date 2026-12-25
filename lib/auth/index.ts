@@ -10,6 +10,7 @@ import { after } from "next/server"
 import { siteConfig } from "@/config/site"
 import { db } from "@/lib/db"
 import { INVITATION_DAYS } from "@/lib/organization-roles"
+import { deleteOrganizationFiles } from "@/lib/storage"
 
 /** Reads a provider's OAuth credentials; it's enabled only when both are set. */
 function provider(id: "GOOGLE" | "GITHUB") {
@@ -37,7 +38,8 @@ export const enabledSocialProviders: SocialProviderId[] = [
 
 /**
  * Before an account is deleted: removes the organizations only this user
- * belongs to (members and invitations cascade). Refuses if they're the last
+ * belongs to (members, invitations and documents cascade; their files are
+ * deleted first). Refuses if they're the last
  * owner of an organization others still use, so it isn't left ownerless.
  */
 async function deleteOrganizationsOwnedBy(userId: string) {
@@ -69,6 +71,9 @@ async function deleteOrganizationsOwnedBy(userId: string) {
   }
 
   if (soleMember.length > 0) {
+    // If storage fails, this throws and the account stays, so no file is left
+    // behind without a record of it.
+    for (const id of soleMember) await deleteOrganizationFiles(id)
     await db.organization.deleteMany({ where: { id: { in: soleMember } } })
   }
 }
@@ -170,6 +175,12 @@ export const auth = betterAuth({
       cancelPendingInvitationsOnReInvite: true,
       // The link alone isn't enough: accepting needs the invited, verified email.
       requireEmailVerificationOnInvitation: true,
+      organizationHooks: {
+        // Rows cascade in the database, files don't.
+        beforeDeleteOrganization: async ({ organization }) => {
+          await deleteOrganizationFiles(organization.id)
+        },
+      },
     }),
     // Lets server actions and server components set auth cookies. Keep last.
     nextCookies(),

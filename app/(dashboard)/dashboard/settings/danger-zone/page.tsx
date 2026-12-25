@@ -6,6 +6,7 @@ import {
   canManageOrganization,
   requireOrganization,
 } from "@/lib/auth/organization"
+import { countDocuments } from "@/lib/documents/queries"
 
 export const metadata: Metadata = {
   title: "Danger zone",
@@ -21,6 +22,7 @@ export default async function DangerZoneSettingsPage() {
     <DangerZoneCard
       email={user.email}
       canClearLibrary={canManageOrganization(organization.role)}
+      documentCount={await countDocuments(organization.id)}
     />
   )
 }

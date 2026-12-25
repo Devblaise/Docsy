@@ -9,9 +9,9 @@ import { StatCards } from "@/components/dashboard/home/stat-cards"
 import { requireOrganization } from "@/lib/auth/organization"
 import {
   getRecentChats,
-  getRecentDocuments,
   getWorkspaceSummary,
 } from "@/lib/dashboard/placeholder-data"
+import { countDocuments, getRecentDocuments } from "@/lib/documents/queries"
 
 export const metadata: Metadata = {
   title: "Home",
@@ -19,7 +19,11 @@ export const metadata: Metadata = {
 }
 
 export default async function DashboardHomePage() {
-  const { user } = await requireOrganization("/dashboard")
+  const { user, organization } = await requireOrganization("/dashboard")
+  const [documentCount, recentDocuments] = await Promise.all([
+    countDocuments(organization.id),
+    getRecentDocuments(organization.id),
+  ])
 
   return (
     <>
@@ -33,11 +37,14 @@ export default async function DashboardHomePage() {
         </div>
 
         <QuickActions />
-        <StatCards summary={getWorkspaceSummary()} />
+        <StatCards
+          summary={getWorkspaceSummary()}
+          documentCount={documentCount}
+        />
 
         <div className="grid gap-8 lg:grid-cols-2">
           <RecentChats chats={getRecentChats()} />
-          <RecentDocuments documents={getRecentDocuments()} />
+          <RecentDocuments documents={recentDocuments} />
         </div>
       </div>
     </>

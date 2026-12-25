@@ -1,10 +1,11 @@
 import { FileIcon } from "lucide-react"
-import Link from "next/link"
 
 import {
   ListSection,
   listRowClassName,
 } from "@/components/dashboard/home/list-section"
+import { DocumentLink } from "@/components/dashboard/library/document-link"
+import { DocumentStatusLabel } from "@/components/dashboard/library/document-status"
 import {
   Item,
   ItemActions,
@@ -14,41 +15,10 @@ import {
   ItemTitle,
 } from "@/components/ui/item"
 import { dashboardPaths } from "@/config/dashboard"
-import type {
-  DocumentStatus,
-  RecentDocument,
-} from "@/lib/dashboard/placeholder-data"
-import { formatBytes, pluralize } from "@/lib/format"
-import { cn } from "@/lib/utils"
+import type { LibraryDocument } from "@/lib/documents/queries"
+import { formatAgo, formatBytes } from "@/lib/format"
 
-const statusLabels: Record<DocumentStatus, string> = {
-  indexed: "Indexed",
-  indexing: "Indexing…",
-}
-
-function StatusIndicator({ status }: { status: DocumentStatus }) {
-  const indexing = status === "indexing"
-
-  return (
-    <span
-      className={cn(
-        "flex items-center gap-1.5 font-mono text-xs whitespace-nowrap",
-        indexing ? "text-muted-foreground" : "text-brand"
-      )}
-    >
-      <span
-        aria-hidden="true"
-        className={cn(
-          "size-1.5 rounded-full bg-current",
-          indexing && "animate-pulse motion-reduce:animate-none"
-        )}
-      />
-      {statusLabels[status]}
-    </span>
-  )
-}
-
-function RecentDocuments({ documents }: { documents: RecentDocument[] }) {
+function RecentDocuments({ documents }: { documents: LibraryDocument[] }) {
   return (
     <ListSection
       id="recent-documents"
@@ -56,11 +26,16 @@ function RecentDocuments({ documents }: { documents: RecentDocument[] }) {
       linkLabel="Library"
       linkHref={dashboardPaths.library}
     >
+      {documents.length === 0 ? (
+        <p className="px-5 py-8 text-center text-sm text-muted-foreground">
+          Nothing here yet. Upload a document to get started.
+        </p>
+      ) : null}
       {documents.map((doc) => (
         <div key={doc.id} role="listitem">
           <Item
             className={listRowClassName}
-            render={<Link href={`${dashboardPaths.library}/${doc.id}`} />}
+            render={<DocumentLink document={doc} />}
           >
             <ItemMedia
               variant="icon"
@@ -73,12 +48,11 @@ function RecentDocuments({ documents }: { documents: RecentDocument[] }) {
                 {doc.name}
               </ItemTitle>
               <ItemDescription>
-                {formatBytes(doc.sizeBytes)} ·{" "}
-                {pluralize(doc.parts.count, doc.parts.unit)}
+                {formatBytes(doc.sizeBytes)} · {formatAgo(doc.createdAt)}
               </ItemDescription>
             </ItemContent>
             <ItemActions>
-              <StatusIndicator status={doc.status} />
+              <DocumentStatusLabel status={doc.status} />
             </ItemActions>
           </Item>
         </div>

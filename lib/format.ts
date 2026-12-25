@@ -21,6 +21,12 @@ export function formatShortAge(date: Date, now = Date.now()) {
   return `${Math.floor(days / 365)}y`
 }
 
+/** "just now", "2h ago". */
+export function formatAgo(date: Date) {
+  const age = formatShortAge(date)
+  return age === "now" ? "just now" : `${age} ago`
+}
+
 /** pluralize(6, "sheet") → "6 sheets". */
 export function pluralize(count: number, noun: string) {
   return `${count} ${noun}${count === 1 ? "" : "s"}`

@@ -14,15 +14,21 @@ import type { WorkspaceSummary } from "@/lib/dashboard/placeholder-data"
 const cardClassName = "gap-4 [--card-spacing:--spacing(6)]"
 const labelId = "questions-this-month"
 
-/** Documents indexed, questions used this month, and the current plan. */
-function StatCards({ summary }: { summary: WorkspaceSummary }) {
-  const { documentCount, questionsThisMonth, questionLimit, plan } = summary
+/** Documents in the library, questions used this month, and the current plan. */
+function StatCards({
+  summary,
+  documentCount,
+}: {
+  summary: WorkspaceSummary
+  documentCount: number
+}) {
+  const { questionsThisMonth, questionLimit, plan } = summary
 
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <Card className={cardClassName}>
         <CardHeader>
-          <CardDescription>Documents indexed</CardDescription>
+          <CardDescription>Documents</CardDescription>
         </CardHeader>
         <CardContent>
           <p className="text-4xl font-semibold tracking-tight tabular-nums">

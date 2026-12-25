@@ -21,6 +21,7 @@ model User {
   members     Member[]
   invitations Invitation[]
   staff       Staff?
+  documents   Document[]
 
   @@unique([email])
   @@map("user")
@@ -95,6 +96,7 @@ model Organization {
   metadata    String?
   members     Member[]
   invitations Invitation[]
+  documents   Document[]
 
   @@unique([slug])
   @@map("organization")
@@ -140,4 +142,40 @@ model Staff {
   createdAt DateTime @default(now())
 
   @@map("staff")
+}
+
+/// Where a file is on its way to being searchable.
+enum DocumentStatus {
+  /// The row exists, the file isn't confirmed in storage yet. Not shown.
+  uploading
+  /// Stored, waiting to be indexed.
+  queued
+  indexing
+  indexed
+  failed
+
+  @@map("document_status")
+}
+
+/// A file in an organization's shared library. Not managed by Better Auth. The
+/// bytes are in object storage, under a key derived from the two ids
+/// (`documentKey` in lib/storage.ts). This row decides who may touch them.
+model Document {
+  id             String         @id @default(uuid())
+  organizationId String
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  /// Null once the uploader deletes their account: the library keeps the file.
+  uploadedById   String?
+  uploadedBy     User?          @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  name           String
+  /// Lowercase, without the dot: a key of `documentTypes`.
+  extension      String
+  sizeBytes      Int
+  status         DocumentStatus @default(uploading)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([organizationId, createdAt])
+  @@index([uploadedById])
+  @@map("document")
 }

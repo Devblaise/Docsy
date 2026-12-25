@@ -1,6 +1,9 @@
+"use client"
+
 import { ArrowUpFromLineIcon, PlusIcon } from "lucide-react"
 import Link from "next/link"
 
+import { useUploads } from "@/components/dashboard/library/upload-provider"
 import {
   Item,
   ItemContent,
@@ -17,6 +20,8 @@ const titleClassName = "text-base font-semibold"
 
 /** The two big entry points: ask something, or add documents. */
 function QuickActions() {
+  const { openUploads } = useUploads()
+
   return (
     <div className="grid gap-4 md:grid-cols-2">
       <Item
@@ -35,14 +40,13 @@ function QuickActions() {
         </ItemContent>
       </Item>
 
-      {/* Uploads live in the library until the upload dialog is built. */}
       <Item
         variant="muted"
         className={cn(
           itemClassName,
-          "border-dashed border-border hover:border-brand"
+          "cursor-pointer border-dashed border-border text-left hover:border-brand"
         )}
-        render={<Link href={dashboardPaths.library} />}
+        render={<button type="button" onClick={openUploads} />}
       >
         <ItemMedia className={cn(mediaClassName, "border bg-muted text-brand")}>
           <ArrowUpFromLineIcon />

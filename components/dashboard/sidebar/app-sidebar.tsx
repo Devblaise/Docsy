@@ -22,11 +22,13 @@ function AppSidebar({
   organization,
   organizations,
   summary,
+  documentCount,
 }: {
   user: AvatarUser
   organization: ActiveOrganization
   organizations: { id: string; name: string }[]
   summary: WorkspaceSummary
+  documentCount: number
 }) {
   return (
     <Sidebar>
@@ -48,7 +50,7 @@ function AppSidebar({
         <NavMain
           counts={{
             chats: summary.chatCount,
-            library: summary.documentCount,
+            library: documentCount,
           }}
         />
       </SidebarContent>
