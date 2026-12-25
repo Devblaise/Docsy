@@ -10,6 +10,10 @@ import {
 import { useState } from "react"
 
 import type { UploadItem } from "@/components/dashboard/library/upload-provider"
+import {
+  PlanLimitNotice,
+  type PlanLimit,
+} from "@/components/dashboard/plan-limit-notice"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -145,6 +149,7 @@ function UploadDialog({
   onOpenChange,
   items,
   busy,
+  limit,
   onAddFiles,
   onRetry,
 }: {
@@ -152,6 +157,7 @@ function UploadDialog({
   onOpenChange: (open: boolean) => void
   items: UploadItem[]
   busy: boolean
+  limit?: PlanLimit
   onAddFiles: (files: File[]) => void
   onRetry: (item: UploadItem) => void
 }) {
@@ -171,7 +177,11 @@ function UploadDialog({
             Everyone in your organization can see them in the library.
           </DialogDescription>
         </DialogHeader>
-        <DropArea onAddFiles={onAddFiles} />
+        {limit ? (
+          <PlanLimitNotice limit={limit} />
+        ) : (
+          <DropArea onAddFiles={onAddFiles} />
+        )}
         {items.length > 0 ? (
           <>
             <ItemGroup className="max-h-64 gap-2 overflow-y-auto">

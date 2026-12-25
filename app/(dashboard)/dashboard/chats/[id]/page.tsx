@@ -7,7 +7,11 @@ import { ChatView } from "@/components/dashboard/chat/chat-view"
 import { DashboardHeader } from "@/components/dashboard/dashboard-header"
 import { Badge } from "@/components/ui/badge"
 import { chatPath } from "@/config/dashboard"
-import { requireOrganization } from "@/lib/auth/organization"
+import {
+  canManageOrganization,
+  requireOrganization,
+} from "@/lib/auth/organization"
+import { getQuestionNotice } from "@/lib/billing/usage"
 import { getChat } from "@/lib/chat/queries"
 import { getDocumentChoices } from "@/lib/documents/queries"
 
@@ -32,7 +36,10 @@ export default async function ChatPage({ params }: Props) {
   const { user, organization, chat } = await loadChat((await params).id)
   // Someone else's chat looks the same as a missing one.
   if (!chat) notFound()
-  const documents = await getDocumentChoices(organization.id)
+  const [documents, limitMessage] = await Promise.all([
+    getDocumentChoices(organization.id),
+    getQuestionNotice(organization.id),
+  ])
   const count = chat.documentIds.length
 
   return (
@@ -55,6 +62,14 @@ export default async function ChatPage({ params }: Props) {
         chatId={chat.id}
         initialMessages={chat.messages}
         documents={documents}
+        limit={
+          limitMessage
+            ? {
+                message: limitMessage,
+                canUpgrade: canManageOrganization(organization.role),
+              }
+            : undefined
+        }
         documentIds={chat.documentIds}
       />
     </>

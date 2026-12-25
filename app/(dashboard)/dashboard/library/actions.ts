@@ -8,6 +8,7 @@ import {
   canManageOrganization,
   requireOrganization,
 } from "@/lib/auth/organization"
+import { addToLibrary, checkDocumentLimit } from "@/lib/billing/usage"
 import { db } from "@/lib/db"
 import {
   documentTypes,
@@ -93,6 +94,9 @@ export async function startUpload(input: {
   after(() => deleteAbandonedUploads(organization.id))
 
   try {
+    const full = await checkDocumentLimit(organization.id)
+    if (full) return { error: full }
+
     const document = await db.document.create({
       data: {
         organizationId: organization.id,
@@ -136,10 +140,14 @@ export async function finishUpload(
     if (!document || !(await isStored(document))) {
       return { error: "The upload didn't arrive. Please try again." }
     }
-    await db.document.updateMany({
-      where: { id: document.id, status: "uploading" },
-      data: { status: "queued" },
-    })
+    const full = await addToLibrary(document)
+    if (full) {
+      await deleteStoredDocuments([document])
+      await db.document.deleteMany({
+        where: { id: document.id, status: "uploading" },
+      })
+      return { error: full }
+    }
     after(() => indexDocument(document.id))
   } catch (error) {
     console.error("[library] couldn't finish upload", error)

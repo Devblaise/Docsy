@@ -24,7 +24,7 @@ function StatCards({
   documentCount: number
   questionsThisMonth: number
 }) {
-  const { questionLimit } = plan
+  const { documentLimit, questionLimit } = plan
 
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -33,8 +33,13 @@ function StatCards({
           <CardDescription>Documents</CardDescription>
         </CardHeader>
         <CardContent>
-          <p className="text-4xl font-semibold tracking-tight tabular-nums">
-            {documentCount}
+          <p className="tabular-nums">
+            <span className="text-4xl font-semibold tracking-tight">
+              {documentCount}
+            </span>
+            {documentLimit === null ? null : (
+              <span className="text-muted-foreground"> / {documentLimit}</span>
+            )}
           </p>
         </CardContent>
       </Card>

@@ -8,7 +8,8 @@ import { RecentDocuments } from "@/components/dashboard/home/recent-documents"
 import { StatCards } from "@/components/dashboard/home/stat-cards"
 import { requireOrganization } from "@/lib/auth/organization"
 import { getOrganizationPlan } from "@/lib/billing/plan"
-import { countQuestionsThisMonth, getChats } from "@/lib/chat/queries"
+import { countQuestionsThisMonth } from "@/lib/billing/usage"
+import { getChats } from "@/lib/chat/queries"
 import { countDocuments, getRecentDocuments } from "@/lib/documents/queries"
 
 export const metadata: Metadata = {

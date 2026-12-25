@@ -18,6 +18,7 @@ function Composer({
   onValueChange,
   onSend,
   busy,
+  blocked = false,
   documentCount,
   onChooseDocuments,
   placeholder,
@@ -26,11 +27,13 @@ function Composer({
   onValueChange: (value: string) => void
   onSend: () => void
   busy: boolean
+  /** Nothing can be sent, e.g. at the plan's limit. */
+  blocked?: boolean
   documentCount: number
   onChooseDocuments: () => void
   placeholder: string
 }) {
-  const canSend = !busy && documentCount > 0 && value.trim() !== ""
+  const canSend = !busy && !blocked && documentCount > 0 && value.trim() !== ""
 
   return (
     <form

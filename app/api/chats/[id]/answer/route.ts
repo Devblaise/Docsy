@@ -2,6 +2,7 @@ import { after, type NextRequest } from "next/server"
 
 import { getActiveOrganization } from "@/lib/auth/organization"
 import { getSession } from "@/lib/auth/session"
+import { saveQuestion } from "@/lib/billing/usage"
 import { answerQuestion, HISTORY_MESSAGES } from "@/lib/chat/answer"
 import { getAnswer } from "@/lib/chat/queries"
 import { checkQuestion } from "@/lib/chat/questions"
@@ -61,14 +62,18 @@ export async function POST(
     }
     const checked = await checkQuestion(owner, body.question)
     if ("error" in checked) return refuse(400, checked.error)
-    question = await db.chatMessage.create({
-      data: { chatId: chat.id, role: "user", content: checked.question },
-      select: { id: true, content: true },
+    const result = await saveQuestion(owner.organizationId, async (tx) => {
+      await tx.chat.update({
+        where: { id: chat.id },
+        data: { updatedAt: new Date() },
+      })
+      return tx.chatMessage.create({
+        data: { chatId: chat.id, role: "user", content: checked.question },
+        select: { id: true, content: true },
+      })
     })
-    await db.chat.update({
-      where: { id: chat.id },
-      data: { updatedAt: new Date() },
-    })
+    if ("error" in result) return refuse(403, result.error)
+    question = result.saved
   } else {
     const last = history.pop()
     if (!last) return refuse(400, "Type a question first.")

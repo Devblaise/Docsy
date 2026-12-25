@@ -112,17 +112,3 @@ function plainText(markdown: string) {
     .trim()
     .slice(0, 160)
 }
-
-/** Everyone's questions in the organization since the 1st, in UTC. */
-export function countQuestionsThisMonth(organizationId: string) {
-  const now = new Date()
-  return db.chatMessage.count({
-    where: {
-      role: "user",
-      chat: { organizationId },
-      createdAt: {
-        gte: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)),
-      },
-    },
-  })
-}

@@ -15,6 +15,7 @@ import {
   startUpload,
 } from "@/app/(dashboard)/dashboard/library/actions"
 import { UploadDialog } from "@/components/dashboard/library/upload-dialog"
+import type { PlanLimit } from "@/components/dashboard/plan-limit-notice"
 import { validateFile } from "@/lib/documents/file-types"
 
 const MAX_PARALLEL = 3
@@ -77,9 +78,12 @@ function postFile(
  */
 function UploadProvider({
   organizationId,
+  limit,
   children,
 }: {
   organizationId: string
+  /** Set once the library is full. */
+  limit?: PlanLimit
   children: React.ReactNode
 }) {
   const [open, setOpen] = useState(false)
@@ -204,6 +208,7 @@ function UploadProvider({
         onOpenChange={setOpen}
         items={items}
         busy={busy}
+        limit={limit}
         onAddFiles={addFiles}
         onRetry={retry}
       />

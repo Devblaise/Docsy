@@ -100,6 +100,7 @@ model Organization {
   documents   Document[]
   chats       Chat[]
   billing     OrganizationBilling?
+  usage       QuestionUsage[]
 
   @@unique([slug])
   @@map("organization")
@@ -307,4 +308,17 @@ model OrganizationBilling {
   updatedAt            DateTime     @updatedAt
 
   @@map("organization_billing")
+}
+
+/// Questions asked per organization and month, for the plan limits. Kept apart
+/// from the chats, so deleting those doesn't give questions back.
+model QuestionUsage {
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  /// "2026-12", in UTC.
+  month          String
+  count          Int
+
+  @@id([organizationId, month])
+  @@map("question_usage")
 }

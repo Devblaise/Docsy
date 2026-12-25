@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache"
 
 import { dashboardPaths } from "@/config/dashboard"
 import { requireOrganization } from "@/lib/auth/organization"
+import { saveQuestion } from "@/lib/billing/usage"
 import type { ChatOwner } from "@/lib/chat/queries"
 import { checkQuestion } from "@/lib/chat/questions"
 import { db } from "@/lib/db"
@@ -63,16 +64,19 @@ export async function createChat(input: {
     )
     if (documents.length === 0) return { error: NO_DOCUMENTS }
 
-    const chat = await db.chat.create({
-      data: {
-        ...owner,
-        title: titleFrom(checked.question),
-        documents: { create: documents },
-        messages: { create: { role: "user", content: checked.question } },
-      },
-      select: { id: true },
-    })
-    id = chat.id
+    const result = await saveQuestion(owner.organizationId, (tx) =>
+      tx.chat.create({
+        data: {
+          ...owner,
+          title: titleFrom(checked.question),
+          documents: { create: documents },
+          messages: { create: { role: "user", content: checked.question } },
+        },
+        select: { id: true },
+      })
+    )
+    if ("error" in result) return result
+    id = result.saved.id
   } catch (error) {
     console.error("[chat] couldn't create chat", error)
     return { error: FALLBACK }

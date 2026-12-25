@@ -9,6 +9,10 @@ import { Composer } from "@/components/dashboard/chat/composer"
 import { DocumentPicker } from "@/components/dashboard/chat/document-picker"
 import { SourceReader } from "@/components/dashboard/chat/source-reader"
 import { useAnswer } from "@/components/dashboard/chat/use-answer"
+import {
+  PlanLimitNotice,
+  type PlanLimit,
+} from "@/components/dashboard/plan-limit-notice"
 import { Bubble, BubbleContent } from "@/components/ui/bubble"
 import { Button } from "@/components/ui/button"
 import { FieldError } from "@/components/ui/field"
@@ -39,11 +43,14 @@ function ChatView({
   initialMessages,
   documents,
   documentIds,
+  limit,
 }: {
   chatId: string
   initialMessages: ChatMessage[]
   documents: DocumentChoice[]
   documentIds: string[]
+  /** Set once the month's questions are used up. */
+  limit?: PlanLimit
 }) {
   const { messages, partial, error, ask } = useAnswer(chatId, initialMessages)
   const [question, setQuestion] = useState("")
@@ -123,6 +130,7 @@ function ChatView({
         </MessageScrollerProvider>
 
         <div className="mx-auto flex w-full max-w-3xl shrink-0 flex-col gap-2 px-4 pt-2 pb-4 sm:px-6">
+          {limit ? <PlanLimitNotice limit={limit} /> : null}
           {error ? <FieldError>{error}</FieldError> : null}
           {documentIds.length === 0 ? (
             <Button variant="outline" onClick={() => setPicking(true)}>
@@ -134,6 +142,7 @@ function ChatView({
             onValueChange={setQuestion}
             onSend={send}
             busy={partial !== null}
+            blocked={limit !== undefined}
             documentCount={documentIds.length}
             onChooseDocuments={() => setPicking(true)}
             placeholder="Ask a follow-up about your documents…"

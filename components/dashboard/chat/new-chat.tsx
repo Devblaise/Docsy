@@ -8,6 +8,10 @@ import { createChat } from "@/app/(dashboard)/dashboard/chats/actions"
 import { Composer } from "@/components/dashboard/chat/composer"
 import { DocumentPicker } from "@/components/dashboard/chat/document-picker"
 import { useUploads } from "@/components/dashboard/library/upload-provider"
+import {
+  PlanLimitNotice,
+  type PlanLimit,
+} from "@/components/dashboard/plan-limit-notice"
 import { DocsyMark } from "@/components/shared/logo"
 import { Button } from "@/components/ui/button"
 import { FieldError } from "@/components/ui/field"
@@ -23,10 +27,13 @@ function NewChat({
   documents,
   initialQuestion,
   initialDocumentIds,
+  limit,
 }: {
   documents: DocumentChoice[]
   initialQuestion: string
   initialDocumentIds: string[]
+  /** Set once the month's questions are used up. */
+  limit?: PlanLimit
 }) {
   const router = useRouter()
   const { openUploads } = useUploads()
@@ -134,12 +141,14 @@ function NewChat({
       </div>
 
       <div className="flex flex-col gap-2">
+        {limit ? <PlanLimitNotice limit={limit} /> : null}
         {error ? <FieldError>{error}</FieldError> : null}
         <Composer
           value={question}
           onValueChange={setQuestion}
           onSend={send}
           busy={creating}
+          blocked={limit !== undefined}
           documentCount={chosen.length}
           onChooseDocuments={() => setPicking(true)}
           placeholder={
