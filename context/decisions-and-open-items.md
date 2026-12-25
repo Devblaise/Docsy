@@ -25,6 +25,30 @@
 - **OAuth tokens encrypted at rest** (`account.encryptOAuthTokens`). Changing `BETTER_AUTH_SECRET` makes stored tokens unreadable (users just sign in with the provider again).
 - **Rate limits:** Better Auth's built-in rule limits `/sign-in/*` to 3 per 10 s per IP; storage is the database so limits survive cold starts. Custom rule keys, if added, omit `/api/auth` (this version matches paths after stripping the base path).
 
+- **Dashboard placeholder data in one file.** Workspace, counts, plan, recent chats and documents come from `lib/dashboard/placeholder-data.ts` (mockup figures). Components depend only on its types, so real queries can replace the getters without touching the UI.
+- **Greeting uses the visitor's clock.** The server doesn't know their time zone, so it renders "Welcome back" and the browser swaps in "Good morning/afternoon/evening" (`useSyncExternalStore`, no hydration mismatch). The text changes once on load.
+- **Sidebar collapses on desktop with ⌘B** (shadcn default). The header's toggle appears only when it's collapsed, so the desktop view matches the mockup.
+- **One sign-out hook** (`components/auth/use-sign-out.ts`) for the header and sidebar menus.
+
+- **Workspaces are Better Auth organizations** (plugin defaults: roles owner/admin/member, creator is owner). No organization means no dashboard. Membership is checked in the database on every page (`getActiveOrganization`), not only via the session's `activeOrganizationId`, because the cookie cache can be up to 5 minutes stale.
+- **Org slugs** are `slugified-name-<6 random chars>`, so two "Acme" organizations don't collide and no lookup is needed.
+- **Onboarding header** shows "Welcome", theme toggle and account menu (no search, no "Manage account"), as in the loading mockup. The form mockup shows "Home" plus search, but search has nothing to work on before an organization exists.
+- **Name rules** (2–64 characters, whitespace collapsed) live in `lib/organization-name.ts`, shared by the form and the server action.
+
+- **Settings tabs are links, not `Tabs`.** Each tab is its own route, so it can be linked and bookmarked (the account menus link straight to Billing and Settings). ARIA tab roles are for panels on one page.
+- **No "Password" card.** The mockup's "Managed by Clerk / Change password" doesn't apply (Better Auth, OAuth only). A "Sign-in methods" card replaces it.
+- **Account deletion needs a fresh session.** Without passwords, Better Auth requires signing in within the last day (`session.freshAge`); otherwise the dialog asks the user to sign in again. No email confirmation (no email sending).
+- **Deleting an account deletes organizations where the user is the only member**, and is refused while they're the last owner of an organization others still use (`deleteOrganizationsOwnedBy` in `lib/auth/index.ts`).
+- **Solid red "Delete account" and red outline buttons** override the shadcn destructive variant (a soft tint) to match the mockup, like the footer CTA exception.
+
+- **Only owners and admins can clear the organization's library** (owner decision, 2026-12-21). The library is shared, so members don't see the "Clear all documents" row. The server action that does the clearing must check `canManageOrganization()` again when it's built.
+
+- **Customer admin and staff admin are separate** (owner decision, 2026-12-25). Organization roles (owner/admin/member) only ever apply inside that organization. App-wide access comes from the `staff` table, which no web page or auth endpoint can write: use `npm run staff -- list | add <email> | remove <email>` with the database credentials. A separate table, not a role on `user`, so it can't be confused with the organization "admin" role.
+- **`requireStaff()` skips the session cookie cache**, so removing staff access or signing out applies at once. Call it in every `/admin` page and action, not only the layout.
+- **The mockups' "Add user", temporary passwords and "Send password reset" are dropped**: sign-in is Google/GitHub only. Invite links replace them.
+
+- **Loading screens make guarded pages start with HTTP 200.** Next streams the spinner first, so non-staff at `/admin` still see the "not found" page, but the status code can be 200. No console content is sent. Redirects also happen after the spinner starts.
+
 ## Placeholders to replace before launch
 
 - **Testimonials** (Dana Reyes, Marcus Osei, Sara Kim): copied from the mockup. They must be real, approved quotes before launch, since fake testimonials can break advertising rules.
@@ -41,8 +65,16 @@
 - **Auth setup to finish for production:** set the Neon URLs, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` and the Google/GitHub credentials per Vercel environment, and add the production callback URLs (`{BETTER_AUTH_URL}/api/auth/callback/google|github`) to both OAuth apps.
 - **All pricing buttons open sign-up**, including "Get Business". Should Business go to sales/contact instead?
 - **Signed-in header** reads the session on the client (`useSession`) so marketing pages stay static. While it loads, the visitor buttons hold their space invisibly so signed-in users don't see "Sign in" flash. Signing out on the landing page stays on the page; on the dashboard it goes to `/`.
-- **"Manage account" links to `/dashboard/settings`** (`MANAGE_ACCOUNT_PATH`), which doesn't exist yet: 404 until the settings page (`dashboard-settings-page.png`) is built.
 - **Hero / pricing / footer CTA buttons still open sign-up for signed-in users.** Could send them to `/dashboard` instead.
+- **Dashboard links that 404 for now:** New chat (`/dashboard/chats/new`), Chats, Library, Search, Usage, and each recent chat or document row (`/dashboard/chats/<id>`, `/dashboard/library/<id>`).
+- **"Upload documents" links to the library** for now. Should it open an upload dialog on the home page (`upload-doc__hover-state.png`)?
+- **Invitations** are shared as links. To email them, add a provider and `sendInvitationEmail` in `lib/auth/index.ts`.
+- **Members can't leave an organization themselves** yet; an owner or admin removes them.
+- **Staff console still to build:** suspending users, plans and usage per user, security settings (maintenance mode, sign-ups) and logs. Add an audit log with the first action that changes an account.
+- **Billing isn't connected** (no Stripe or other provider): plan, card and invoices are placeholders; "Update" and "Download" are disabled; "Change plan" / "Upgrade" go to `/#pricing`.
+- **Avatar upload** is disabled until there is file storage (e.g. Vercel Blob or S3).
+- **"Clear history" / "Clear library"** are disabled until chats and documents are stored.
+- **"Manage account" (header menu)** now resolves: `/dashboard/settings` exists.
 - **Visual check:** sections were checked with the type checker, lint and the server's HTML, never by screenshot. The owner has been checking the look in the browser.
 
 - **Leftover email/password data:** only the unused `account.password` column remains. The unverified test user was deleted on 2026-12-21. The `verification` table is still used, for OAuth state.

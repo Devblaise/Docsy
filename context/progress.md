@@ -56,8 +56,57 @@ c9a1cbe refactor: reorganize project structure
 - First migration written offline: `prisma/migrations/20261220000000_init_auth`. **Not applied yet**: needs the real Neon URLs in `.env`, then `npm run db:deploy`.
 - Checked: type-check, lint, `/dashboard` redirect, both OAuth starts reach Google/GitHub (Google with `prompt=select_account`), email endpoints rejected, dialog renders with only the provider buttons. Neon connected and migrated; GitHub and Google sign-ins have worked locally.
 - **Account menu** (`components/auth/account-menu.tsx`, from `dashboard-header-account-menu.png`): avatar button opening name/email, "Manage account" (dashboard only) and "Sign out". `components/shared/user-avatar.tsx` shows the provider photo or initials on the amber gradient.
-- **Dashboard header** (`components/dashboard/dashboard-header.tsx`): page title, "Search or ask…" (⌘K placeholder), theme toggle, account menu. Used by the placeholder `/dashboard`.
+- **Dashboard header** (`components/dashboard/dashboard-header.tsx`): page title, "Search or ask…" (⌘K placeholder), theme toggle, account menu. Used by every dashboard page. Its sidebar toggle shows on mobile, and on desktop only after the sidebar is collapsed with ⌘B.
 - **Landing header when signed in** (`header-auth-actions.tsx`, client `useSession` so the page stays static): "Dashboard" button + account menu without "Manage account"; the mobile menu shows "Go to dashboard". Signed-in rendering not yet checked against a real session.
+
+## Dashboard shell and home (`/dashboard`)
+
+Built from `ui-design/dashboard/{light,dark}/dashboard-{header,sidebar,home}.png` and `dashboard-account-menu.png`. Not yet checked in a browser.
+
+- **Layout** `app/(dashboard)/dashboard/layout.tsx`: `requireSession`, shadcn `SidebarProvider` (16.5rem wide, open state from the `sidebar_state` cookie) + `SidebarInset`. Pages render their own `DashboardHeader`.
+- **Sidebar** `components/dashboard/sidebar/`: `app-sidebar.tsx` (logo → `/dashboard`, "New chat", workspace label), `nav-main.tsx` (client: active link from the path, counts, "Manage" group, closes the mobile sheet on navigation), `nav-user.tsx` (user + plan; menu with Account, Billing, Sign out).
+- **Home** `components/dashboard/home/`: greeting (by the browser's clock), quick actions, stat cards (questions bar uses `Progress` in brand amber), recent chats and recent documents (`Item` rows in `list-section.tsx`).
+- Routes and nav items live in `config/dashboard.ts` (`dashboardPaths`, `dashboardNav`). Numbers come from `lib/dashboard/placeholder-data.ts`. Formatting helpers are in `lib/format.ts`.
+- Sign-out logic moved into `components/auth/use-sign-out.ts`, shared by both account menus.
+
+## Organizations and onboarding (`/onboarding`)
+
+Built from `dashboard-organisation.png` and `dashboard-organisation-loading-state.png`. Not yet checked in a browser.
+
+- Better Auth **`organization` plugin** (server + `organizationClient`). Schema regenerated; migration `prisma/migrations/20261221000000_add_organizations` (adds `session.activeOrganizationId` and the `organization`, `member`, `invitation` tables). Applied to the database in `.env` (checked 2026-12-25).
+- **Forced onboarding:** `requireOrganization()` (`lib/auth/organization.ts`) guards the dashboard layout and pages. Signed-in users with no membership are sent to `/onboarding`, and `/onboarding` sends users who already have one back to `/dashboard`. Both paths are in the proxy matcher.
+- **Form** (`components/onboarding/organization-form.tsx`): "Organization name" field, Continue disabled until the name is valid, server-side validation in `app/(dashboard)/onboarding/actions.ts`. While the action runs, "Setting up {name}…" (`organization-setup-loader.tsx`) replaces the form until the dashboard loads.
+- The action creates the organization (creator = `owner`, random-suffixed slug), sets it active (which refreshes the cookie cache), then redirects to `/dashboard`. It refuses to create a second organization.
+- New sessions start in the user's oldest organization (`databaseHooks.session.create.before`).
+- The sidebar shows the real organization name. `getWorkspace` was removed from the placeholder data.
+
+## Settings (`/dashboard/settings`, `/billing`, `/danger-zone`)
+
+Built from `dashboard-settings-page.png`, `dashboard-billing-page.png` and `dashboard-danger-zone.png`. Not yet checked in a browser.
+
+- `app/(dashboard)/dashboard/settings/layout.tsx`: header, "Settings" heading, tab bar (`settings-nav.tsx`: a nav of links with `aria-current`, styled like the shadcn tab list). One route per tab; `settingsTabs` in `config/dashboard.ts`.
+- **Profile** (`profile-form.tsx`): full name (Better Auth `updateUser`) and organization name (`updateOrganization`, owners and admins only; read-only for members), email read-only. Cancel/Save are enabled only when something changed. "Remove" photo works; "Upload new" is disabled (no file storage yet).
+- **Sign-in methods** (`sign-in-methods.tsx`) replaces the mockup's "Password / Managed by Clerk" card: Docsy has no passwords. Shows Google/GitHub as Connected, or Connect (`authClient.linkSocial`).
+- **Billing** (`settings/billing/`): plan banner (price from `config/pricing.ts`), payment method, invoices table. Data from `getBillingDetails()` (placeholder). "Change plan" and "Upgrade" link to `/#pricing`; "Update" and "Download" are disabled.
+- **Danger zone** (`settings/danger-zone/`): Delete account works. It opens a dialog where the user types their email, then calls Better Auth `deleteUser` (enabled in `lib/auth/index.ts`). Organizations where they are the only member are deleted too. Deletion is refused if they are the last owner of an organization that others still use. "Clear history" and "Clear library" are disabled until chats and documents are stored.
+- Server actions: `app/(dashboard)/dashboard/settings/actions.ts`. Shared rules: `lib/profile-name.ts`, `canManageOrganization()`.
+- `dashboardPaths.billing` is now `/dashboard/settings/billing` (sidebar menu and home "Manage" badge point there).
+
+## Members, invites and staff console (2026-12-25)
+
+Replaces the mockups' single "Admin" page, which mixed customer and app-wide controls.
+
+- **Members** (`/dashboard/members`, sidebar "Manage" group): everyone in the organization sees the list; owners and admins invite, change roles, remove people and cancel invites. Actions in `members/actions.ts`; Better Auth enforces the same rules again. Role rules shared with the client: `lib/organization-roles.ts`.
+- **Invites** (`/invite/<id>`): the inviter copies a link (no email sending). It lasts 7 days and works only for the invited, verified email. New users skip onboarding and join directly.
+- **Organization switcher** (`sidebar/workspace-label.tsx`): appears once someone belongs to two or more organizations.
+- **Staff console** (`/admin`, route group `(staff)`): overview counts and a searchable, read-only user list, from real data. Guard: `requireStaff()` (`lib/auth/staff.ts`), 404 for everyone else.
+- Migration `20261225000000_add_staff` (one new `staff` table): applied. Apply it before deploying elsewhere: the dashboard header reads the table.
+- Staff see a "Staff console" link in the dashboard header's account menu (`isStaffUser()`). The console header has a "Back to dashboard" button.
+- Checked against a throwaway local database, by HTTP and in headless Chrome: staff access per role, cross-organization attempts, invite, accept, role change, removal, switching.
+
+## Loading states (2026-12-25)
+
+`components/shared/page-loader.tsx` (amber spinner, fades in after 150 ms) is used by `loading.tsx` files in `(dashboard)`, `dashboard`, `settings`, `(staff)` and `admin`. A `loading.tsx` doesn't cover the layout in its own folder, so the ones in the route groups cover the layouts' access checks.
 
 ## Mobile tweaks requested
 
@@ -72,4 +121,6 @@ c9a1cbe refactor: reorganize project structure
 
 1. Connect Neon, apply the migration and test the auth flows end to end.
 2. ⌘K command palette, then wire up "Search docs" and "Try the ⌘K search".
-3. Dashboard (`ui-design/dashboard/`): home, chat, library, search, settings, billing, usage, admin pages. Probably an `app/(dashboard)/` route group using the shadcn `Sidebar`.
+3. Dashboard pages linked from the sidebar: chats (+ new chat), library (+ upload), search, usage. The shell, home, members and settings are done.
+4. Test onboarding end to end.
+5. Real data models (chats, documents, plan, usage) to replace `lib/dashboard/placeholder-data.ts`.
