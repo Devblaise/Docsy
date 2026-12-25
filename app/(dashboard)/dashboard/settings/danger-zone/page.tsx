@@ -6,6 +6,7 @@ import {
   canManageOrganization,
   requireOrganization,
 } from "@/lib/auth/organization"
+import { countChats } from "@/lib/chat/queries"
 import { countDocuments } from "@/lib/documents/queries"
 
 export const metadata: Metadata = {
@@ -18,11 +19,17 @@ export default async function DangerZoneSettingsPage() {
     dashboardPaths.dangerZone
   )
 
+  const [documentCount, chatCount] = await Promise.all([
+    countDocuments(organization.id),
+    countChats({ userId: user.id, organizationId: organization.id }),
+  ])
+
   return (
     <DangerZoneCard
       email={user.email}
       canClearLibrary={canManageOrganization(organization.role)}
-      documentCount={await countDocuments(organization.id)}
+      documentCount={documentCount}
+      chatCount={chatCount}
     />
   )
 }

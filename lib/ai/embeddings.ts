@@ -27,11 +27,18 @@ const DIMENSIONS = 1024
 const BATCH_SIZE = 64
 const REQUEST_TIMEOUT_MS = 45_000
 const RETRY_WAIT_MS = 15_000
+const QUERY_TIMEOUT_MS = 10_000
 
 /** The service can't answer now (outage, limits, credit). Worth trying later. */
 export class EmbeddingUnavailableError extends Error {}
 
-async function requestBatch(texts: string[]): Promise<number[][]> {
+async function requestBatch(
+  texts: string[],
+  {
+    inputType,
+    timeoutMs,
+  }: { inputType: "search_document" | "search_query"; timeoutMs: number }
+): Promise<number[][]> {
   const key = process.env.OPENROUTER_API_KEY
   if (!key) throw new EmbeddingUnavailableError("OPENROUTER_API_KEY is not set")
 
@@ -44,13 +51,13 @@ async function requestBatch(texts: string[]): Promise<number[][]> {
     body: JSON.stringify({
       model,
       input: texts,
-      input_type: "search_document",
+      input_type: inputType,
       encoding_format: "float",
       // Paid providers must not keep or train on the text. No free provider
       // agrees to that, so asking would leave none.
       ...(!isFree && { provider: { zdr: true, data_collection: "deny" } }),
     }),
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    signal: AbortSignal.timeout(timeoutMs),
   })
   const body = await response.json().catch(() => null)
   // OpenRouter can also report a provider's error inside a 200.
@@ -79,7 +86,12 @@ export async function embedDocuments(texts: string[], deadline: number) {
     const batch = texts.slice(i, i + BATCH_SIZE)
     for (let attempt = 1; ; attempt++) {
       try {
-        vectors.push(...(await requestBatch(batch)))
+        vectors.push(
+          ...(await requestBatch(batch, {
+            inputType: "search_document",
+            timeoutMs: REQUEST_TIMEOUT_MS,
+          }))
+        )
         break
       } catch (error) {
         const canWait = Date.now() + RETRY_WAIT_MS < deadline
@@ -100,4 +112,23 @@ export async function embedDocuments(texts: string[], deadline: number) {
     }
   }
   return vectors
+}
+
+/** The vector to search with. Someone is waiting, so it gives up quickly. */
+export async function embedQuery(text: string) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const [vector] = await requestBatch([text], {
+        inputType: "search_query",
+        timeoutMs: QUERY_TIMEOUT_MS,
+      })
+      return vector
+    } catch (error) {
+      if (attempt === 2 || error instanceof EmbeddingUnavailableError) {
+        throw new EmbeddingUnavailableError("Embedding failed", {
+          cause: error,
+        })
+      }
+    }
+  }
 }

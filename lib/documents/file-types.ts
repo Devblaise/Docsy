@@ -53,6 +53,14 @@ const partUnits: Record<string, "page" | "slide" | "sheet"> = {
   ods: "sheet",
 }
 
+const partLabels = { page: "p.", slide: "slide ", sheet: "sheet " }
+
+/** Where a passage is, for citations: "p.12", "slide 3". */
+export function partLabel(extension: string, part: number | null) {
+  const unit = partUnit(extension)
+  return unit && part !== null ? `${partLabels[unit]}${part}` : null
+}
+
 /** What a format is divided into, or null (Word files have no fixed pages). */
 export function partUnit(extension: string) {
   return partUnits[extension] ?? null
@@ -87,4 +95,13 @@ export function documentFilePath(
   { download = false }: { download?: boolean } = {}
 ) {
   return `/api/documents/${id}/file${download ? "?download=1" : ""}`
+}
+
+/** Opens a PDF at the page; browsers have no equivalent for other formats. */
+export function documentPartPath(
+  { id, extension }: { id: string; extension: string },
+  part: number | null
+) {
+  const path = documentFilePath(id)
+  return extension === "pdf" && part !== null ? `${path}#page=${part}` : path
 }

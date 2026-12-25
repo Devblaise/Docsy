@@ -7,6 +7,7 @@ import {
   getUserOrganizations,
   requireOrganization,
 } from "@/lib/auth/organization"
+import { countChats, getChats } from "@/lib/chat/queries"
 import { getWorkspaceSummary } from "@/lib/dashboard/placeholder-data"
 import { countDocuments } from "@/lib/documents/queries"
 
@@ -26,10 +27,14 @@ export default async function DashboardLayout({
     requireOrganization("/dashboard"),
     cookies(),
   ])
-  const [organizations, documentCount] = await Promise.all([
-    getUserOrganizations(user.id),
-    countDocuments(organization.id),
-  ])
+  const owner = { userId: user.id, organizationId: organization.id }
+  const [organizations, documentCount, chatCount, recentChats] =
+    await Promise.all([
+      getUserOrganizations(user.id),
+      countDocuments(organization.id),
+      countChats(owner),
+      getChats(owner, { take: 5 }),
+    ])
   // Written by SidebarProvider when the sidebar is toggled (⌘B).
   const sidebarOpen = cookieStore.get("sidebar_state")?.value !== "false"
 
@@ -44,6 +49,8 @@ export default async function DashboardLayout({
         organizations={organizations}
         summary={getWorkspaceSummary()}
         documentCount={documentCount}
+        chatCount={chatCount}
+        recentChats={recentChats.map(({ id, title }) => ({ id, title }))}
       />
       <SidebarInset>
         <UploadProvider key={organization.id} organizationId={organization.id}>

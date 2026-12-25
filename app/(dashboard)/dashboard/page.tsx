@@ -7,10 +7,8 @@ import { RecentChats } from "@/components/dashboard/home/recent-chats"
 import { RecentDocuments } from "@/components/dashboard/home/recent-documents"
 import { StatCards } from "@/components/dashboard/home/stat-cards"
 import { requireOrganization } from "@/lib/auth/organization"
-import {
-  getRecentChats,
-  getWorkspaceSummary,
-} from "@/lib/dashboard/placeholder-data"
+import { countQuestionsThisMonth, getChats } from "@/lib/chat/queries"
+import { getWorkspaceSummary } from "@/lib/dashboard/placeholder-data"
 import { countDocuments, getRecentDocuments } from "@/lib/documents/queries"
 
 export const metadata: Metadata = {
@@ -20,10 +18,16 @@ export const metadata: Metadata = {
 
 export default async function DashboardHomePage() {
   const { user, organization } = await requireOrganization("/dashboard")
-  const [documentCount, recentDocuments] = await Promise.all([
-    countDocuments(organization.id),
-    getRecentDocuments(organization.id),
-  ])
+  const [documentCount, recentDocuments, recentChats, questionsThisMonth] =
+    await Promise.all([
+      countDocuments(organization.id),
+      getRecentDocuments(organization.id),
+      getChats(
+        { userId: user.id, organizationId: organization.id },
+        { take: 3 }
+      ),
+      countQuestionsThisMonth(organization.id),
+    ])
 
   return (
     <>
@@ -40,10 +44,11 @@ export default async function DashboardHomePage() {
         <StatCards
           summary={getWorkspaceSummary()}
           documentCount={documentCount}
+          questionsThisMonth={questionsThisMonth}
         />
 
         <div className="grid gap-8 lg:grid-cols-2">
-          <RecentChats chats={getRecentChats()} />
+          <RecentChats chats={recentChats} />
           <RecentDocuments documents={recentDocuments} />
         </div>
       </div>

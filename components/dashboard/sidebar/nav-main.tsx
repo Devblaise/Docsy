@@ -4,6 +4,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 
 import {
+  chatPath,
   dashboardNav,
   dashboardPaths,
   type DashboardNavItem,
@@ -73,8 +74,58 @@ function NavItems({
   )
 }
 
-/** The sidebar's two link groups: the workspace pages, then "Manage". */
-function NavMain({ counts }: { counts: NavCounts }) {
+type RecentChat = { id: string; title: string }
+
+/** Only on the chat pages, as in the mockup. */
+function RecentChats({ chats }: { chats: RecentChat[] }) {
+  const pathname = usePathname()
+  const { isMobile, setOpenMobile } = useSidebar()
+  if (chats.length === 0 || !isActivePath(pathname, dashboardPaths.chats)) {
+    return null
+  }
+
+  return (
+    <SidebarGroup className="py-1">
+      <SidebarGroupLabel className="px-3 font-mono font-semibold tracking-wider uppercase">
+        Recent chats
+      </SidebarGroupLabel>
+      <SidebarGroupContent>
+        <SidebarMenu className="gap-1">
+          {chats.map(({ id, title }) => {
+            const href = chatPath(id)
+            const isActive = pathname === href
+            return (
+              <SidebarMenuItem key={id}>
+                <SidebarMenuButton
+                  isActive={isActive}
+                  render={
+                    <Link
+                      href={href}
+                      aria-current={isActive ? "page" : undefined}
+                      onClick={() => isMobile && setOpenMobile(false)}
+                    />
+                  }
+                  className="h-9 px-3 text-sidebar-foreground/70"
+                >
+                  <span>{title}</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            )
+          })}
+        </SidebarMenu>
+      </SidebarGroupContent>
+    </SidebarGroup>
+  )
+}
+
+/** The sidebar's links: the workspace pages, recent chats, then "Manage". */
+function NavMain({
+  counts,
+  recentChats,
+}: {
+  counts: NavCounts
+  recentChats: RecentChat[]
+}) {
   return (
     <>
       <SidebarGroup className="py-1">
@@ -82,6 +133,7 @@ function NavMain({ counts }: { counts: NavCounts }) {
           <NavItems items={dashboardNav.main} counts={counts} />
         </SidebarGroupContent>
       </SidebarGroup>
+      <RecentChats chats={recentChats} />
       <SidebarGroup>
         <SidebarGroupLabel className="px-3 font-mono font-semibold tracking-wider uppercase">
           Manage

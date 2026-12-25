@@ -22,6 +22,7 @@ model User {
   invitations Invitation[]
   staff       Staff?
   documents   Document[]
+  chats       Chat[]
 
   @@unique([email])
   @@map("user")
@@ -97,6 +98,7 @@ model Organization {
   members     Member[]
   invitations Invitation[]
   documents   Document[]
+  chats       Chat[]
 
   @@unique([slug])
   @@map("organization")
@@ -182,6 +184,8 @@ model Document {
   /// Vectors from different models can't be compared.
   embeddingModel String?
   chunks         DocumentChunk[]
+  chats          ChatDocument[]
+  citations      ChatCitation[]
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
 
@@ -205,4 +209,79 @@ model DocumentChunk {
 
   @@unique([documentId, position])
   @@map("document_chunk")
+}
+
+/// A private conversation: only the person who started it can open it.
+model Chat {
+  id             String         @id @default(uuid())
+  organizationId String
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title          String
+  documents      ChatDocument[]
+  messages       ChatMessage[]
+  createdAt      DateTime       @default(now())
+  /// When the last message was added; chats are listed by it.
+  updatedAt      DateTime       @default(now())
+
+  @@index([userId, organizationId, updatedAt])
+  @@index([organizationId])
+  @@map("chat")
+}
+
+/// The documents a chat may answer from.
+model ChatDocument {
+  chatId     String
+  chat       Chat     @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  documentId String
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@id([chatId, documentId])
+  @@index([documentId])
+  @@map("chat_document")
+}
+
+enum ChatRole {
+  user
+  assistant
+
+  @@map("chat_role")
+}
+
+model ChatMessage {
+  id        String         @id @default(uuid())
+  chatId    String
+  chat      Chat           @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  role      ChatRole
+  /// Answers are Markdown, with citations written as [1].
+  content   String
+  /// For an answer: its question. Unique, so a question is answered once.
+  replyToId String?        @unique
+  replyTo   ChatMessage?   @relation("reply", fields: [replyToId], references: [id], onDelete: Cascade)
+  reply     ChatMessage?   @relation("reply")
+  /// Thumbs up or down on an answer.
+  helpful   Boolean?
+  citations ChatCitation[]
+  createdAt DateTime       @default(now())
+
+  @@index([chatId, createdAt])
+  @@map("chat_message")
+}
+
+/// A passage an answer cites. It's a copy, because indexing again replaces a
+/// document's chunks, and it goes when the document is deleted.
+model ChatCitation {
+  messageId  String
+  message    ChatMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  /// The number shown in the answer, from 1.
+  number     Int
+  documentId String
+  document   Document    @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  part       Int?
+  content    String
+
+  @@id([messageId, number])
+  @@index([documentId])
+  @@map("chat_citation")
 }

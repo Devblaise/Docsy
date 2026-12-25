@@ -1,6 +1,6 @@
+import { ClearHistoryDialog } from "@/components/dashboard/settings/danger-zone/clear-history-dialog"
 import { ClearLibraryDialog } from "@/components/dashboard/settings/danger-zone/clear-library-dialog"
 import { DeleteAccountDialog } from "@/components/dashboard/settings/danger-zone/delete-account-dialog"
-import { Button } from "@/components/ui/button"
 import {
   Card,
   CardDescription,
@@ -27,10 +27,12 @@ function DangerZoneCard({
   email,
   canClearLibrary,
   documentCount,
+  chatCount,
 }: {
   email: string
   canClearLibrary: boolean
   documentCount: number
+  chatCount: number
 }) {
   return (
     <Card className="gap-0 py-0 ring-destructive/50">
@@ -43,18 +45,19 @@ function DangerZoneCard({
         </CardDescription>
       </CardHeader>
       <ItemGroup className="gap-0">
-        {/* Chats aren't stored yet: this gets wired up with them. */}
         <Item role="listitem" className={rowClassName}>
           <ItemContent className="min-w-48">
             <ItemTitle className="text-[15px]">Clear chat history</ItemTitle>
             <ItemDescription>
-              Delete every conversation. Your documents stay indexed.
+              Delete all your chats in this organization. Documents stay
+              indexed.
             </ItemDescription>
           </ItemContent>
           <ItemActions>
-            <Button variant="outline" className={outlineDestructive} disabled>
-              Clear history
-            </Button>
+            <ClearHistoryDialog
+              chatCount={chatCount}
+              className={outlineDestructive}
+            />
           </ItemActions>
         </Item>
         {/* The library is shared by the organization: owners and admins only. */}

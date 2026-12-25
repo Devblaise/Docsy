@@ -111,3 +111,30 @@ export async function getLibraryPage(
 
   return { documents, counts, total, page, pageCount }
 }
+
+/** Newest first. Beyond this many, older ones can't be picked for a chat. */
+const PICKER_LIMIT = 500
+
+/** The documents to choose from when starting a chat, ready or not. */
+export function getDocumentChoices(organizationId: string) {
+  return db.document.findMany({
+    where: {
+      organizationId,
+      status: { in: ["indexed", "indexing", "queued"] },
+    },
+    orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+    take: PICKER_LIMIT,
+    select: {
+      id: true,
+      name: true,
+      extension: true,
+      sizeBytes: true,
+      status: true,
+      partCount: true,
+    },
+  })
+}
+
+export type DocumentChoice = Awaited<
+  ReturnType<typeof getDocumentChoices>
+>[number]

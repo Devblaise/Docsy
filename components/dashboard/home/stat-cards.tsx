@@ -18,11 +18,13 @@ const labelId = "questions-this-month"
 function StatCards({
   summary,
   documentCount,
+  questionsThisMonth,
 }: {
   summary: WorkspaceSummary
   documentCount: number
+  questionsThisMonth: number
 }) {
-  const { questionsThisMonth, questionLimit, plan } = summary
+  const { questionLimit, plan } = summary
 
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -49,7 +51,7 @@ function StatCards({
             <span className="text-muted-foreground"> / {questionLimit}</span>
           </p>
           <Progress
-            value={questionsThisMonth}
+            value={Math.min(questionsThisMonth, questionLimit)}
             max={questionLimit}
             aria-labelledby={labelId}
             className="**:data-[slot=progress-indicator]:bg-brand **:data-[slot=progress-track]:h-1.5"

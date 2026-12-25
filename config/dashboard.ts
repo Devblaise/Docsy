@@ -23,6 +23,17 @@ export const dashboardPaths = {
   dangerZone: "/dashboard/settings/danger-zone",
 } as const
 
+export function chatPath(id: string) {
+  return `${dashboardPaths.chats}/${id}`
+}
+
+/** A new chat with the question and documents already filled in. */
+export function newChatPath(question: string, documentIds: string[]) {
+  const params = new URLSearchParams({ q: question })
+  if (documentIds.length > 0) params.set("documents", documentIds.join(","))
+  return `${dashboardPaths.newChat}?${params}`
+}
+
 /** Sidebar counters, filled in by the layout. */
 export type NavCountKey = "chats" | "library"
 
