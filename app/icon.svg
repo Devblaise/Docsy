@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Same mark as DocsyMark in components/shared/logo.tsx. -->
+  <style>
+    .tile { fill: #0a0a0a }
+    .line { fill: #fff; opacity: .7 }
+    @media (prefers-color-scheme: dark) {
+      .tile { fill: #fafafa }
+      .line { fill: #0a0a0a }
+    }
+  </style>
+  <rect class="tile" width="32" height="32" rx="10" />
+  <rect class="line" x="7" y="8" width="16" height="3" rx="1.5" />
+  <rect x="7" y="14" width="18" height="3" rx="1.5" fill="#ffb900" />
+  <rect class="line" x="7" y="20" width="10" height="3" rx="1.5" />
+</svg>
