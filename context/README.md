@@ -11,4 +11,4 @@ Notes that carry the state of the Docsy build between sessions. Read these befor
 
 Keep these files current: update `progress.md` and `decisions-and-open-items.md` at the end of each piece of work.
 
-_Last updated: 2026-12-18._
+_Last updated: 2026-12-25._

@@ -108,6 +108,18 @@ Replaces the mockups' single "Admin" page, which mixed customer and app-wide con
 
 `components/shared/page-loader.tsx` (amber spinner, fades in after 150 ms) is used by `loading.tsx` files in `(dashboard)`, `dashboard`, `settings`, `(staff)` and `admin`. A `loading.tsx` doesn't cover the layout in its own folder, so the ones in the route groups cover the layouts' access checks.
 
+## Library and uploads (`/dashboard/library`, 2026-12-25)
+
+Built from `dashboard-library-page.png`, `chat-main.png` (drop area) and `upload-doc__hover-state.png`.
+
+- **Page:** status tabs with counts, filter-as-you-type, 10 per page, all held in the URL. Row menu: Open (types browsers can show), Download, Delete.
+- **Upload dialog** opens from the library and the home page. `UploadProvider` (dashboard layout) owns the uploads: 3 at a time, with progress and retry, and they continue when the dialog closes or the page changes.
+- **Upload flow:** `startUpload` (creates an `uploading` row, signs a form for one key, type and exact size) → the browser posts to storage → `finishUpload` (checks the file arrived, sets `queued`). Code: `library/actions.ts`, `lib/storage.ts`, `lib/documents/`.
+- **Files open through `/api/documents/<id>/file`**, which checks membership and redirects to a 5-minute signed URL.
+- "Clear library" works. Deleting an organization or account deletes its files too. Home, sidebar and danger zone use real document counts.
+- Migration `20261225120000_add_documents`: applied to the database in `.env` (checked 2026-12-25). Every dashboard page queries the table, so apply it before deploying elsewhere.
+- Checked in headless Chrome against a throwaway Postgres and a local S3 stand-in that enforces the signed policy. The storage code (signed upload, size limit, download, delete) was also checked against the real Neon bucket, and the owner confirmed a browser upload to it.
+
 ## Mobile tweaks requested
 
 - Features and testimonials cards swipe sideways on mobile instead of stacking.
@@ -121,6 +133,7 @@ Replaces the mockups' single "Admin" page, which mixed customer and app-wide con
 
 1. Connect Neon, apply the migration and test the auth flows end to end.
 2. ⌘K command palette, then wire up "Search docs" and "Try the ⌘K search".
-3. Dashboard pages linked from the sidebar: chats (+ new chat), library (+ upload), search, usage. The shell, home, members and settings are done.
+3. Dashboard pages linked from the sidebar: chats (+ new chat), search, usage. The shell, home, library, members and settings are done.
 4. Test onboarding end to end.
-5. Real data models (chats, documents, plan, usage) to replace `lib/dashboard/placeholder-data.ts`.
+5. Document indexing: text extraction, OCR and embeddings for `queued` documents, setting `indexing` → `indexed` / `failed`, plus page counts.
+6. Real data models (chats, plan, usage) to replace `lib/dashboard/placeholder-data.ts`.

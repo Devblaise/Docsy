@@ -49,6 +49,13 @@
 
 - **Loading screens make guarded pages start with HTTP 200.** Next streams the spinner first, so non-staff at `/admin` still see the "not found" page, but the status code can be 200. No console content is sent. Redirects also happen after the spinner starts.
 
+- **File storage is Neon Object Storage through the plain S3 API** (`@aws-sdk/client-s3`): already on Neon, and it can move to R2 or S3 by changing env vars. Variables are named `STORAGE_*` because Vercel reserves `AWS_*`.
+- **Uploads go straight from the browser to storage** with a signed form, because Vercel functions cap request bodies at 4.5 MB. Object keys use ids only, never the file name.
+- **Every member can upload and read; members delete only their own uploads**, owners and admins delete anything (owner decision, 2026-12-25).
+- **Files are deleted before their rows**, so a storage failure leaves something to retry instead of an orphaned file.
+- **New uploads show "Queued", not "Indexing…"**, until indexing exists. They count under the "Indexing" tab. The mockup's "indexed and searchable by meaning" and "Documents indexed" wording waits for indexing too.
+- **Unfinished uploads** are hidden, and removed after a day when someone in the organization next uploads.
+
 ## Placeholders to replace before launch
 
 - **Testimonials** (Dana Reyes, Marcus Osei, Sara Kim): copied from the mockup. They must be real, approved quotes before launch, since fake testimonials can break advertising rules.
@@ -66,14 +73,15 @@
 - **All pricing buttons open sign-up**, including "Get Business". Should Business go to sales/contact instead?
 - **Signed-in header** reads the session on the client (`useSession`) so marketing pages stay static. While it loads, the visitor buttons hold their space invisibly so signed-in users don't see "Sign in" flash. Signing out on the landing page stays on the page; on the dashboard it goes to `/`.
 - **Hero / pricing / footer CTA buttons still open sign-up for signed-in users.** Could send them to `/dashboard` instead.
-- **Dashboard links that 404 for now:** New chat (`/dashboard/chats/new`), Chats, Library, Search, Usage, and each recent chat or document row (`/dashboard/chats/<id>`, `/dashboard/library/<id>`).
-- **"Upload documents" links to the library** for now. Should it open an upload dialog on the home page (`upload-doc__hover-state.png`)?
+- **Dashboard links that 404 for now:** New chat (`/dashboard/chats/new`), Chats, Search, Usage, and each recent chat row (`/dashboard/chats/<id>`).
+- **Storage setup for production:** local is done (bucket `document-store`). Set `STORAGE_*` per Vercel environment too. `neon env pull` writes `AWS_*` names, which the app ignores: rename them (see `.env.example`).
+- **Upload limits:** 50 MB per file and 20 extensions (`lib/documents/file-types.ts`), while the marketing copy says "40+ formats". The Free plan's 5-document limit and a per-user upload rate limit aren't enforced yet (plans aren't real).
 - **Invitations** are shared as links. To email them, add a provider and `sendInvitationEmail` in `lib/auth/index.ts`.
 - **Members can't leave an organization themselves** yet; an owner or admin removes them.
 - **Staff console still to build:** suspending users, plans and usage per user, security settings (maintenance mode, sign-ups) and logs. Add an audit log with the first action that changes an account.
 - **Billing isn't connected** (no Stripe or other provider): plan, card and invoices are placeholders; "Update" and "Download" are disabled; "Change plan" / "Upgrade" go to `/#pricing`.
-- **Avatar upload** is disabled until there is file storage (e.g. Vercel Blob or S3).
-- **"Clear history" / "Clear library"** are disabled until chats and documents are stored.
+- **Avatar upload** is disabled until there is file storage ; `lib/storage.ts` now exists, but avatars need a public bucket.
+- **"Clear history"** is disabled until chats are stored.
 - **"Manage account" (header menu)** now resolves: `/dashboard/settings` exists.
 - **Visual check:** sections were checked with the type checker, lint and the server's HTML, never by screenshot. The owner has been checking the look in the browser.
 
